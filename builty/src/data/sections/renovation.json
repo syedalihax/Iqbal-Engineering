@@ -1,0 +1,11 @@
+{
+    "title": "Start Your Project",
+    "subtitle": "Construction in Karachi",
+    "description": "Speak with our experienced team about your residential, commercial, or civil construction requirements.",
+    "link": "/contact",
+    "bg_image": "/img/renovation.jpeg",
+    "image_circle_text": {
+        "url": "/img/circle-text.png",
+        "alt": "Circle Text"
+    }
+}

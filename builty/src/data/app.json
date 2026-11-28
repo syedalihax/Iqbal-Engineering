@@ -1,0 +1,56 @@
+{
+    "settings": {
+        "siteName": "Wajid Iqbal & Engineering",
+        "preloader": {
+            "image": "/images/brand/logo.webp",
+            "alt": "Wajid Iqbal & Engineering"
+        },
+        "formspreeURL": ""
+    },
+    "header": {
+        "logo": {
+            "image": "/images/brand/logo.webp",
+            "alt": "Wajid Iqbal & Engineering"
+        },
+        "menu": [
+            {
+                "label": "Home",
+                "link": "/",
+                "children": 0
+            },
+            {
+                "label": "About",
+                "link": "/about",
+                "children": 0
+            },
+            {
+                "label": "Services",
+                "link": "/services",
+                "children": 0
+            },
+            {
+                "label": "Projects",
+                "link": "/projects",
+                "children": 0
+            },
+            {
+                "label": "Contact",
+                "link": "/contact",
+                "children": 0
+            }
+        ]
+    },
+    "footer": {
+        "logo": {
+            "image": "/images/brand/logo.webp",
+            "alt": "Wajid Iqbal & Engineering"
+        },
+        "info": {
+            "address": "Street No. 2, Near Chase Up, Hassan Square, Karachi",
+            "tel": "+92 300 0288366",
+            "email": "Wajidiqbal&engineering66@gmail.com"
+        },
+        "copy": "Wajid Iqbal & Engineering <i class='fa-solid fa-heart'></i> © 2026. All rights reserved"
+    },
+    "social": []
+}

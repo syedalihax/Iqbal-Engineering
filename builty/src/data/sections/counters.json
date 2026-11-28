@@ -1,0 +1,22 @@
+{
+    "items": [
+        {
+            "value": "20",
+            "label": "Years",
+            "plus": true,
+            "title": "Years of Experience"
+        },
+        {
+            "value": "3",
+            "label": "Services",
+            "plus": false,
+            "title": "Construction Specialties"
+        },
+        {
+            "value": "1",
+            "label": "City",
+            "plus": false,
+            "title": "Karachi Service Area"
+        }
+    ]
+}
