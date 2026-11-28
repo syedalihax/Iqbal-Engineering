@@ -1,6 +1,6 @@
 # Wajid Iqbal & Engineering
 
-The Next.js website is in `builty/`. Client logo and project photography are organized under `builty/public/images/`.
+The Next.js website is in `builty/`. Site images are organized under `builty/public/images/` by brand, project, service, and section.
 
 ## Local development
 

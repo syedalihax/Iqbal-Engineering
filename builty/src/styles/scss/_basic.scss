@@ -5818,21 +5818,6 @@ ul.pd-price li:not(:last-child){
   box-shadow: none;
   background: #ddd;
 }
-.styled-checkbox:checked + label:after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    background-image: url('/images/check-mark.svg');
-    width: 15px;
-    height: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-size: contain;
-    background-repeat: no-repeat;
-}
 .pd-colors ul li:not(:last-child){
     margin-right: 12px;
 }

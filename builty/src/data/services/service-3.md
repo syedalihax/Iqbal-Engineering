@@ -1,5 +1,5 @@
 ---
-image: "/img/serv-i-3.svg"
+image: "/images/services/service-3.svg"
 title: "Commercial Construction"
 short: "Construction services for showrooms, schools, and other commercial facilities."
 

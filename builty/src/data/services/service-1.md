@@ -1,5 +1,5 @@
 ---
-image: "/img/serv-i-1.svg"
+image: "/images/services/service-1.svg"
 title: "Civil Construction"
 short: "Foundation and civil construction services for projects across Karachi."
 

@@ -1,5 +1,5 @@
 ---
-image: "/img/serv-i-2.svg"
+image: "/images/services/service-2.svg"
 title: "Residential Construction"
 short: "House and villa construction with coordinated structural and finishing work."
 
