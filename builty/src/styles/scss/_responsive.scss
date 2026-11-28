@@ -15,7 +15,7 @@
     }
 }
 @media(max-width: 1600px) {
-    .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data h1 {
+    .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data .hero-title {
         font-size: 67px;
         line-height: 87px;
     }
@@ -612,7 +612,7 @@
     .featured-slider-one .swiper-slide.swiper-slide-active:after {
         top: 50%;
     }
-    .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data h1 {
+    .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data .hero-title {
         font-size: 60px;
         line-height: 70px;
     }
@@ -789,7 +789,7 @@
     .featured-slider-one .f-slider-one-data, .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data {
         left: 5%;
     }
-    .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data h1 {
+    .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data .hero-title {
         font-size: 50px;
         line-height: 60px;
     }
@@ -1777,7 +1777,7 @@
     .featured-slider-one .swiper-slide.swiper-slide-active:before {
         right: -50%;
     }
-    .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data h1,
+    .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data .hero-title,
     .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data p,
     .featured-slider-one .f-slider-layer {
         text-align: center;
@@ -2090,7 +2090,7 @@
         font-size: 16px;
         line-height: 26px;
     }
-    .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data h1 {
+    .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data .hero-title {
         font-size: 40px;
         line-height: 50px;
     }
@@ -2764,7 +2764,7 @@
     .featured-slider-one .swiper-slide.swiper-slide-active:before {
         right: -100%;
     }
-    .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data h1 {
+    .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data .hero-title {
         font-size: 30px;
         line-height: 40px;
     }

@@ -1464,19 +1464,19 @@ span.counter {
     width: 40%;
     z-index: 9;
 }
-.featured-slider-one .f-slider-one-data h1,
+.featured-slider-one .f-slider-one-data .hero-title,
 .featured-slider-one .f-slider-one-data p,
 .featured-slider-one .f-slider-one-data a {
     opacity: 0;
     visibility: hidden;
 }
-.featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data h1,
+.featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data .hero-title,
 .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data p,
 .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data a {
     opacity: 1;
     visibility: visible;
 }
-.featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data h1 {
+.featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data .hero-title {
     font-size: 70px;
     line-height: 80px;
     color: $white;
@@ -1510,12 +1510,12 @@ span.counter {
     margin-bottom: 55px;
     width: 90%;
 }
-.featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data h1,
+.featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data .hero-title,
 .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data p,
 .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data a {
     animation-name: fadeInOne;
 }
-.featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data h1 {
+.featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data .hero-title {
     animation-duration: 1s;
 }
 .featured-slider-one .swiper-slide.swiper-slide-active .f-slider-one-data p {

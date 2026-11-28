@@ -17,7 +17,11 @@ const HeroSlider = () => {
                     <div className="f-slider-layer">
                         <img src={item.image} alt={item.title} />
                         <div className="f-slider-one-data">
-                            <h1>{item.title}</h1>
+                            {key === 0 ? (
+                                <h1 className="hero-title">{item.title}</h1>
+                            ) : (
+                                <h2 className="hero-title">{item.title}</h2>
+                            )}
                             <p>{item.text}</p>
                             <Link href={item.button.link} className="theme-btn">
                                 {item.button.label}
