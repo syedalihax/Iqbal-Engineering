@@ -22,15 +22,22 @@ export const sliderProps = {
   },
   projectsSlider: {
     modules: [Autoplay, Navigation, Pagination],
-    slidesPerView: 2,
-    spaceBetween: 30,
+    slidesPerView: 1,
+    spaceBetween: 16,
     speed: 800,
     autoplay: {
       delay: 4000
     },
+    loop: true,
     pagination: {
       el: ".swiper-pagination",
       clickable: true
+    },
+    breakpoints: {
+      768: {
+        slidesPerView: 2,
+        spaceBetween: 30
+      }
     }
   },
   projDetailsSlider: {
