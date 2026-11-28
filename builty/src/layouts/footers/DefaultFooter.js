@@ -16,10 +16,10 @@ const DefaultFooter = () => {
                 <div className="contact-info d-flex-all">
                     <div className="images d-flex-all justify-content-start">
                         <figure>
-                            <img src="/images/projects/civil-foundation.webp" alt="Civil construction project" />
+                            <img src="/images/people/team-member-one.webp" alt="Team member portrait of Wajid Iqbal & Engineering" />
                         </figure>
                         <figure>
-                            <img src="/images/projects/villa-elevation.webp" alt="Residential construction project" />
+                            <img src="/images/people/team-member-two.webp" alt="Staff portrait of Wajid Iqbal & Engineering" />
                         </figure>
                     </div>
                     <p>Talk to our team <span>+92 300 0288366</span></p>
