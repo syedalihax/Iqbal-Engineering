@@ -1066,19 +1066,30 @@ button.scrollTopStick:hover i {
 /* 3. About Style One Start */
 .about-style-one .about-data-left {
     padding-top: 60px;
-    display: flex;
-    align-items: flex-end;
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 15px;
     position: relative;
 }
-.about-style-one .about-data-left img {
+.about-style-one .about-data-left figure {
     width: 100%;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+}
+.about-style-one .about-data-left figure:first-child {
+    aspect-ratio: 0.82;
+}
+.about-style-one .about-data-left img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 .about-style-one .about-data-left .about-image {
-    margin-left: 15px;
+    aspect-ratio: 0.87;
     margin-bottom: -60px;
-}
-.about-style-one .about-data-left figure:nth-child(2) {
-    width: 55%;
 }
 .about-style-one .about-data-left:before {
     content: "";

@@ -1850,7 +1850,7 @@
     }
     .about-style-one .about-data-left {
         display: grid;
-        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
         align-items: end;
         gap: 12px;
         padding-top: 0;
@@ -1862,9 +1862,15 @@
     .about-style-one .about-data-left figure:nth-child(2) {
         width: 100%;
         min-width: 0;
-        aspect-ratio: 4 / 3;
         margin: 0;
         overflow: hidden;
+    }
+    .about-style-one .about-data-left figure:first-child {
+        aspect-ratio: 0.82;
+    }
+    .about-style-one .about-data-left figure.about-image {
+        aspect-ratio: 0.87;
+        margin-bottom: -20px;
     }
     .about-style-one .about-data-left img {
         display: block;
