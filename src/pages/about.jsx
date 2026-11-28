@@ -47,7 +47,7 @@ const About = () => {
                   </ul>
                 </div>
                 <figure>
-                  <img className="w-100" src="/images/sections/scaffolding-work.webp" alt="Worker climbing temporary scaffolding beside a building" />
+                  <img className="w-100" src="/images/people/site-planning-team.webp" alt="Construction engineers reviewing building plans at an active construction site" />
                 </figure>
               </div>
             </div>
