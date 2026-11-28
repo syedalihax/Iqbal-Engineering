@@ -73,12 +73,23 @@ const DefaultFooter = () => {
         <div className="container">
             <div className="row">
             <div className="footer-col">
-                <p dangerouslySetInnerHTML={{ __html: appData.footer.copy }} />
-
-                <div className="social-medias">
-                    {appData.social.map((item, key) => (
-                    <a href={item.link} target="_blank" key={`fsocial-item-${key}`}>{item.title}</a>
-                    ))}
+                <p>{appData.footer.copy}</p>
+                <div className="footer-meta">
+                    <div className="footer-credit">
+                        Website by{" "}
+                        <a href="https://www.haxudio.com" target="_blank" rel="noopener noreferrer">
+                            Haxudio Digital Solutions
+                        </a>
+                    </div>
+                    {appData.social.length > 0 && (
+                        <div className="social-medias">
+                            {appData.social.map((item, key) => (
+                                <a href={item.link} target="_blank" rel="noopener noreferrer" key={`fsocial-item-${key}`}>
+                                    {item.title}
+                                </a>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
             </div>

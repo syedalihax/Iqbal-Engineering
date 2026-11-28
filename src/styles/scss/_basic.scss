@@ -2190,9 +2190,33 @@ span.counter {
     border-top: 1px solid;
     padding: 40px 0;
     display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 16px;
 }
-.footer-style-one .footer-p-3.rights .footer-col .social-medias a:not(:last-child) {
+.footer-style-one .footer-p-3.rights .footer-col > p {
+    margin-bottom: 0;
+}
+.footer-style-one .footer-p-3.rights .footer-meta {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+.footer-style-one .footer-p-3.rights .footer-credit {
+    color: #b7b7b7;
+    font-family: $font-1;
+    font-size: $text-sm;
+    line-height: 30px;
+    text-align: right;
+}
+.footer-style-one .footer-p-3.rights .footer-credit a {
+    color: $white;
+}
+.footer-style-one .footer-p-3.rights .footer-credit a:focus-visible {
+    outline: 2px solid $accent-1;
+    outline-offset: 4px;
+}
+.footer-style-one .footer-p-3.rights .social-medias a:not(:last-child) {
     margin-right: 25px;
 }
 /* 13. Footer Style One End */

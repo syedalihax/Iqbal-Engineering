@@ -1375,6 +1375,20 @@
     .footer-style-one .footer-p-3.rights .footer-col {
         flex-wrap: wrap;
         justify-content: center;
+        gap: 8px;
+    }
+    .footer-style-one .footer-p-3.rights .footer-col > p {
+        margin-bottom: 0;
+    }
+    .footer-style-one .footer-p-3.rights .footer-meta {
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    .footer-style-one .footer-p-3.rights .footer-credit {
+        width: calc(100% - 40px);
+        text-align: center;
     }
     .footer-p-2 .footer-col {
         margin-bottom: 40px;
