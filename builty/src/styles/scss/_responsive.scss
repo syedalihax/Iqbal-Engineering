@@ -1600,7 +1600,16 @@
         padding-bottom: 60px;
     }
     .banner-style-one .banner-details h1 {
-        font-size: 50px;
+        font-size: 42px;
+        line-height: 1.15;
+    }
+    .banner-style-one .breadcrums ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+    }
+    .banner-style-one .breadcrums ul li:not(:last-child) {
+        margin-right: 0;
     }
     .project-completed .prj-slider-nav {
         text-align: left;
@@ -1840,7 +1849,28 @@
         margin-bottom: 20px;
     }
     .about-style-one .about-data-left {
-        padding-top: 20px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        align-items: end;
+        gap: 12px;
+        padding-top: 0;
+    }
+    .about-style-one .about-data-left:before {
+        display: none;
+    }
+    .about-style-one .about-data-left figure,
+    .about-style-one .about-data-left figure:nth-child(2) {
+        width: 100%;
+        min-width: 0;
+        aspect-ratio: 4 / 3;
+        margin: 0;
+        overflow: hidden;
+    }
+    .about-style-one .about-data-left img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
     .pd-quality {
         margin-top: 15px;
@@ -2005,8 +2035,8 @@
         height: 20px;
     }
     .banner-style-one .banner-details h1 {
-        font-size: 40px;
-        line-height: 50px;
+        font-size: 36px;
+        line-height: 1.15;
     }
     .featured-slider-two {
         padding-bottom: 40px;
@@ -2826,6 +2856,9 @@
     .pd-data h2 {
         font-size: 25px;
         line-height: 35px;
+    }
+    .banner-style-one .banner-details h1 {
+        font-size: 32px;
     }
     .about-style-one .about-data-right {
         padding-top: 50px;

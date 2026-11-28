@@ -30,7 +30,7 @@ const About = () => {
                   <p>Wajid Iqbal & Engineering has more than 20 years of experience delivering construction and engineering work in Karachi. Our licensed team brings practical expertise to residential, commercial, and civil projects, with a focus on dependable workmanship and clear communication.</p>
                 </div>
                 <figure>
-                  <img className="w-100" src="/images/projects/civil-foundation.webp" alt="Civil foundation work in Karachi" />
+                  <img className="w-100" src="/images/people/ceo-office.webp" alt="Chief executive officer of Wajid Iqbal & Engineering at his office" />
                 </figure>
               </div>
             </div>
@@ -47,7 +47,7 @@ const About = () => {
                   </ul>
                 </div>
                 <figure>
-                  <img className="w-100" src="/images/projects/villa-elevation.webp" alt="Residential construction project" />
+                  <img className="w-100" src="/images/sections/scaffolding-work.webp" alt="Worker climbing temporary scaffolding beside a building" />
                 </figure>
               </div>
             </div>
@@ -69,7 +69,7 @@ const About = () => {
         </div>
         <div className="container">
           <figure style={{"position": "relative", "zIndex": "9"}}>
-            <img className="w-100" src="/images/projects/school-dha.webp" alt="Commercial construction project" />
+            <img className="w-100" src="/images/sections/reinforcement-work.webp" alt="Construction worker installing steel reinforcement" />
           </figure>
         </div>
         <div className="container">
@@ -122,7 +122,7 @@ const About = () => {
             <div className="col-lg-6" >
               <div className="data">
                 <figure>
-                  <img className="w-100" src="/images/projects/villa-stone.webp" alt="Completed residential construction project" />
+                  <img className="w-100" src="/images/sections/masonry-work.webp" alt="Mason laying bricks at a construction site" />
                 </figure>
               </div>
             </div>
