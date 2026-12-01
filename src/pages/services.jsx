@@ -19,7 +19,7 @@ const Services = (props) => {
         description="Explore residential, commercial, and civil construction services from Wajid Iqbal & Engineering in Karachi."
         path="/services"
       />
-      <PageBanner pageTitle={"Services"} pageDesc={"Licensed construction and engineering services in Karachi."} />
+      <PageBanner pageTitle={"Services"} pageDesc={"Construction and engineering services in Karachi."} />
 
       <ServicesSection />
 

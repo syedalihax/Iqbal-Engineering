@@ -1,11 +1,14 @@
 import PageBanner from "@components/PageBanner";
 import Layouts from "@layouts/Layouts";
+import { useState } from "react";
 import Accordion from 'react-bootstrap/Accordion';
 import appData from "@data/app.json";
 import { Formik } from 'formik';
 import Seo from "@components/Seo";
+import { buildWhatsAppUrl, validateContactValues } from "@library/contact";
 
 const Contact = () => {
+  const [status, setStatus] = useState("");
   const faqData = {
     "items": [
         {
@@ -22,11 +25,11 @@ const Contact = () => {
         },
         {
             "title": "Is the business licensed?",
-            "text": "Yes. Wajid Iqbal & Engineering has a license for its construction work."
+            "text": "Please confirm license details directly with the team before relying on this information."
         },
         {
             "title": "How much experience does the team have?",
-            "text": "The business has more than 20 years of experience and a team of experienced specialists."
+            "text": "Please contact the team for current experience and specialist information."
         }
     ]
   }
@@ -35,7 +38,7 @@ const Contact = () => {
     <Layouts>
         <Seo
             title="Contact"
-            description="Contact Wajid Iqbal & Engineering for licensed construction and engineering services in Karachi."
+            description="Contact Wajid Iqbal & Engineering for construction and engineering services in Karachi."
             path="/contact"
         />
         <PageBanner pageTitle={"Contact Us"} pageDesc={"Get in touch with our Karachi-based engineering and construction team."} />
@@ -51,19 +54,9 @@ const Contact = () => {
                         <p>Have questions or want to chat? Fill out our contact form, and we’ll put you in touch with the right people.</p>
                         <Formik
                         initialValues = {{ email: '', name: '', subject: '', message: '' }}
-                        validate = { values => {
-                            const errors = {};
-                            if (!values.email) {
-                                errors.email = 'Required';
-                            } else if (
-                                !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)
-                            ) {
-                                errors.email = 'Invalid email address';
-                            }
-                            return errors;
-                        }}
+                        validate = {validateContactValues}
                         onSubmit = {async ( values, { setSubmitting, resetForm } ) => {
-                            const status = document.getElementById("contactFormStatus");
+                            setStatus("");
                             const data = new FormData();
 
                             data.append('name', values.name);
@@ -72,14 +65,7 @@ const Contact = () => {
                             data.append('message', values.message);
 
                             if (!appData.settings.formspreeURL) {
-                                const message = [
-                                    `Name: ${values.name}`,
-                                    `Email: ${values.email}`,
-                                    `Subject: ${values.subject}`,
-                                    `Message: ${values.message}`
-                                ].join("\n");
-
-                                window.location.assign(`https://wa.me/923000288366?text=${encodeURIComponent(message)}`);
+                                window.location.assign(buildWhatsAppUrl(values));
                                 setSubmitting(false);
                                 return;
                             }
@@ -94,13 +80,13 @@ const Contact = () => {
                                 });
 
                                 if (response.ok) {
-                                    status.textContent = "Thanks for your submission!";
+                                    setStatus("Thanks for your submission!");
                                     resetForm();
                                 } else {
-                                    status.textContent = "Could not send your message. Please contact us by WhatsApp or phone.";
+                                    setStatus("Could not send your message. Please contact us by WhatsApp or phone.");
                                 }
                             } catch (error) {
-                                status.textContent = "Could not send your message. Please contact us by WhatsApp or phone.";
+                                setStatus("Could not send your message. Please contact us by WhatsApp or phone.");
                             } finally {
                                 setSubmitting(false);
                             }
@@ -122,10 +108,12 @@ const Contact = () => {
                                   name="message" 
                                   placeholder="Question / Message?"
                                   required="required"
+                                  aria-invalid={touched.message && Boolean(errors.message)}
                                   onChange={handleChange}
                                   onBlur={handleBlur}
                                   value={values.message}
                                 />
+                                {touched.message && errors.message && <span className="form-error">{errors.message}</span>}
                             </div>
                             <div className="row g-0">
                                 <input 
@@ -135,10 +123,12 @@ const Contact = () => {
                                   id="exampleInputText1" 
                                   placeholder="Complete Name"
                                   required="required" 
+                                  aria-invalid={touched.name && Boolean(errors.name)}
                                   onChange={handleChange}
                                   onBlur={handleBlur}
                                   value={values.name} 
                                 />
+                                {touched.name && errors.name && <span className="form-error">{errors.name}</span>}
                             </div>
                             <div className="row g-0">
                                 <input 
@@ -148,10 +138,12 @@ const Contact = () => {
                                   placeholder="Email Address"
                                   name="email"
                                   required="required"
+                                  aria-invalid={touched.email && Boolean(errors.email)}
                                   onChange={handleChange}
                                   onBlur={handleBlur}
                                   value={values.email} 
                                 />
+                                {touched.email && errors.email && <span className="form-error">{errors.email}</span>}
                             </div>
                             <div className="row g-0">
                                 <input 
@@ -160,14 +152,17 @@ const Contact = () => {
                                   id="exampleInputPassword1" 
                                   placeholder="Subject"
                                   name="subject"
+                                  required="required"
+                                  aria-invalid={touched.subject && Boolean(errors.subject)}
                                   onChange={handleChange}
                                   onBlur={handleBlur}
                                   value={values.subject} 
                                 />
+                                {touched.subject && errors.subject && <span className="form-error">{errors.subject}</span>}
                             </div>
                             <button type="submit" className="theme-btn" disabled={isSubmitting}>Send Message <i className="fa-solid fa-angles-right" /></button>
                             
-                            <div className="form-status" id="contactFormStatus" role="status" aria-live="polite" />
+                            <div className="form-status" id="contactFormStatus" role="status" aria-live="polite">{status}</div>
                         </form>
                         )}
                         </Formik>

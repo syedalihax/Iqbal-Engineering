@@ -9,10 +9,10 @@ const About = () => {
     <Layouts>
       <Seo
         title="About"
-        description="Learn about Wajid Iqbal & Engineering: a licensed Karachi construction business with over 20 years of experience."
+        description="Learn about Wajid Iqbal & Engineering and its construction and engineering services in Karachi."
         path="/about"
       />
-      <PageBanner pageTitle={"About Us"} pageDesc={"Licensed engineering and construction services in Karachi."} />
+      <PageBanner pageTitle={"About Us"} pageDesc={"Engineering and construction services in Karachi."} />
       
       {/* About-First Start */}
       <section className="gap about-first">
@@ -27,7 +27,7 @@ const About = () => {
               <div className="who-we-are">
                 <div>
                   <h3>Who We Are?</h3>
-                  <p>Wajid Iqbal & Engineering has more than 20 years of experience delivering construction and engineering work in Karachi. Our licensed team brings practical expertise to residential, commercial, and civil projects, with a focus on dependable workmanship and clear communication.</p>
+                  <p>Wajid Iqbal & Engineering provides construction and engineering support for residential, commercial, and civil projects in Karachi. The team focuses on practical project coordination and clear communication.</p>
                 </div>
                 <figure>
                   <img className="w-100" src="/images/people/ceo-office.webp" alt="Chief executive officer of Wajid Iqbal & Engineering at his office" />
@@ -39,10 +39,10 @@ const About = () => {
                 <div>
                   <h3>What&apos;s in it for me?</h3>
                   <ul>
-                    <li><i className="fa-solid fa-circle-dot" /> Licensed engineering and construction work</li>
-                    <li><i className="fa-solid fa-circle-dot" /> More than 20 years of industry experience</li>
+                    <li><i className="fa-solid fa-circle-dot" /> Engineering and construction work</li>
+                    <li><i className="fa-solid fa-circle-dot" /> Local project coordination</li>
                     <li><i className="fa-solid fa-circle-dot" /> Residential, commercial, and civil projects</li>
-                    <li><i className="fa-solid fa-circle-dot" /> Experienced specialists on the team</li>
+                    <li><i className="fa-solid fa-circle-dot" /> Project planning support</li>
                     <li><i className="fa-solid fa-circle-dot" /> Service across Karachi</li>
                   </ul>
                 </div>
@@ -132,7 +132,7 @@ const About = () => {
                 <ul>
                   <li>
                     <i className="fa-solid fa-check" />
-                    <p>Experienced specialists for residential, commercial, and civil work</p>
+                    <p>Coordination for residential, commercial, and civil work</p>
                   </li>
                   <li>
                     <i className="fa-solid fa-check" />
@@ -140,11 +140,11 @@ const About = () => {
                   </li>
                   <li>
                     <i className="fa-solid fa-check" />
-                    <p>Licensed services delivered across Karachi</p>
+                    <p>Construction support delivered across Karachi</p>
                   </li>
                   <li>
                     <i className="fa-solid fa-check" />
-                    <p>Over two decades of local construction and engineering experience</p>
+                    <p>Local focus on practical construction and engineering needs</p>
                   </li>
                 </ul>
               </div>

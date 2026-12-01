@@ -11,7 +11,7 @@ const Portfolio = (props) => {
     <Layouts>
       <Seo
         title="Construction Projects in Karachi"
-        description="View residential, commercial, and civil construction projects completed by Wajid Iqbal & Engineering in Karachi."
+        description="View the residential, commercial, and civil construction project portfolio of Wajid Iqbal & Engineering in Karachi."
         path="/projects"
       />
       <PageBanner pageTitle={"Our Projects"} pageDesc={"Selected residential, commercial, and civil projects in Karachi."} />

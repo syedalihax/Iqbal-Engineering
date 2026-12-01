@@ -116,7 +116,7 @@ const ProjectDetail = ( props ) => {
       {typeof postData.slider != "undefined" &&
         <>
           {/* Project Detail Slider Start */}
-          <div className="gap no-top project-detail-slider">
+          <div className="gap no-top project-detail-slider project-detail-slider--inset">
             <div className="container-fluid g-0">
               <Swiper
                 {...sliderProps.projDetailsSlider}
