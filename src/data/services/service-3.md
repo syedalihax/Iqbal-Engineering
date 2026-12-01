@@ -28,9 +28,9 @@ checklist:
   enabled: 1
   title: "Commercial project support"
   items:
-    - Licensed engineering and construction services
-    - Experienced project specialists
-    - More than 20 years of experience
+    - Commercial project planning
+    - Construction coordination
+    - Facility finishing support
     - Service across Karachi
 
 accordion:
