@@ -37,7 +37,7 @@ const DefaultFooter = () => {
             <div className="col-lg-4 col-md-6 col-sm-12">
                 <div className="footer-col">
                     <h3>Information</h3>
-                    <p>Licensed engineering and construction services in Karachi, backed by more than 20 years of experience.</p>
+                    <p>Construction and engineering services for residential, commercial, and civil projects in Karachi.</p>
                 </div>
             </div>
             <div className="col-lg-4 col-md-6 col-sm-12">

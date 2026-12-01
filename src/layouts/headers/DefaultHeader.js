@@ -23,13 +23,11 @@ const DefaultHeader = ({ contactButton }) => {
   const clickedDesktopMenu = (e) => {
     e.preventDefault();
     desktopMenuToggle(!desktopMenu);
-    document.getElementsByClassName('desktop-menu')[0].classList.toggle('open');
   }
 
   const clickedMobileMenu = (e) => {
     e.preventDefault();
     mobileMenuToggle(!mobileMenu);
-    document.getElementsByClassName('mobile-menu')[0].classList.toggle('open');
   }
   const clickedMobileMenuItemParent = (e) => {
     e.preventDefault();
@@ -38,28 +36,15 @@ const DefaultHeader = ({ contactButton }) => {
 
   const clickedThemeUI = () => {
     setThemeUIToggle(!themeUI);
-    
-    const lightmodeToggle = document.querySelector('#theme-icon');
-    if ( themeUI ) {
-      document.body.classList.remove('light-d');
-      lightmodeToggle.src = '/images/sun.png';
-    } else {
-      document.body.classList.add('light-d');
-      lightmodeToggle.src = '/images/moon.png';
-    }
   }
 
   useEffect(() => {
-    const lightmodeToggle = document.querySelector('#theme-icon');
-
     if ( themeUI ) {
       document.body.classList.add('light-d');
-      lightmodeToggle.src = '/images/moon.png';
     } else {
       document.body.classList.remove('light-d');
-      lightmodeToggle.src = '/images/sun.png';
     }
-  }, []);
+  }, [themeUI]);
 
   return (
     <header className="header-style-one" >
@@ -105,7 +90,7 @@ const DefaultHeader = ({ contactButton }) => {
                       <div className="extras">
                         <div className="theme-color">
                           <img 
-                            src={ 1 ? "/images/moon.png" : "/images/sun.png"} 
+                            src={themeUI ? "/images/moon.png" : "/images/sun.png"} 
                             alt="theme color" 
                             id="theme-icon" 
                             onClick={() => clickedThemeUI() } 
@@ -151,7 +136,7 @@ const DefaultHeader = ({ contactButton }) => {
             </div>
           </div>
 
-          <div className="mobile-nav mobile-menu" id="mobile-nav">
+          <div className={`mobile-nav mobile-menu${mobileMenu ? " open" : ""}`} id="mobile-nav">
             <div className="res-log">
               <Link href="/">
                 <img src={appData.header.logo.image} alt={appData.header.logo.alt} />
@@ -185,9 +170,9 @@ const DefaultHeader = ({ contactButton }) => {
             <a href="#" id="res-cross" onClick={ (e) => clickedMobileMenu(e) }></a>
           </div>
 
-          <div className="mobile-nav desktop-menu">
+          <div className={`mobile-nav desktop-menu${desktopMenu ? " open" : ""}`}>
             <h2>Engineering & construction in Karachi.</h2>
-            <p className="des">Licensed construction services backed by more than 20 years of experience.</p>
+            <p className="des">Construction and engineering services for projects across Karachi.</p>
             
             <figure>
               <img src="/images/projects/civil-foundation.webp" alt="Civil foundation project in Karachi" />
