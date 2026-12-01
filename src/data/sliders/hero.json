@@ -3,7 +3,7 @@
         {
             "image": "/images/projects/civil-foundation.webp",
             "title": "Trusted Engineering & Construction in Karachi",
-            "text": "Professional construction solutions with experienced specialists and 20+ years of industry expertise.",
+            "text": "Construction solutions for residential, commercial, and civil projects in Karachi.",
             "button": {
                 "label": "Start Consulting",
                 "link": "/contact"
@@ -14,14 +14,14 @@
             "title": "Building Quality That Lasts",
             "text": "Residential and commercial construction, renovation, and engineering services across Karachi.",
             "button": {
-                "label": "Estimate Price",
+                "label": "Start Consulting",
                 "link": "/services"
             }
         },
         {
             "image": "/images/projects/school-dha.webp",
-            "title": "Expert Team. Licensed. Reliable.",
-            "text": "From planning to completion, our licensed team delivers work with care, quality, and accountability.",
+            "title": "Planned. Coordinated. Delivered.",
+            "text": "From planning to completion, the team coordinates work with care and clear communication.",
             "button": {
                 "label": "Start Consulting",
                 "link": "/contact"
