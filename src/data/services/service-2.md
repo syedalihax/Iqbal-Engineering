@@ -28,9 +28,9 @@ checklist:
   enabled: 1
   title: "Residential project support"
   items:
-    - Licensed construction services
-    - Experienced specialists
-    - More than 20 years of experience
+    - Construction planning support
+    - Project coordination
+    - Residential project support
     - Service across Karachi
 
 accordion:
