@@ -9,7 +9,7 @@ const siteUrl = (
     ? `https://${process.env.VERCEL_URL}`
     : "https://iqbal-engineering.vercel.app")
 ).replace(/\/+$/, "");
-const isProduction = process.env.VERCEL_ENV === "production";
+const isProduction = process.env.VERCEL_ENV !== "preview";
 
 const staticPages = [
   ["/", "src/pages/index.jsx", "1.0"],
@@ -41,7 +41,7 @@ const getLastModified = (sourcePath) =>
 const escapeXml = (value) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-const sitemap = [
+const sitemap = isProduction ? [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ...pages.map(
@@ -56,6 +56,10 @@ const sitemap = [
       ].join("\n")
   ),
   "</urlset>",
+  ""
+].join("\n") : [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>',
   ""
 ].join("\n");
 
