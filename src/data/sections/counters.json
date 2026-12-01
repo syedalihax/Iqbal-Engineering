@@ -1,10 +1,10 @@
 {
     "items": [
         {
-            "value": "6",
-            "label": "Projects",
-            "plus": false,
-            "title": "Portfolio Projects"
+            "value": "1000",
+            "label": null,
+            "plus": true,
+            "title": "Projects Completed"
         },
         {
             "value": "3",
