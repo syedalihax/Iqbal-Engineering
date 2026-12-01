@@ -7,7 +7,7 @@ description0:
   enabled: 1
   text1: |
     <h3>Civil construction in Karachi</h3>
-    <p>Wajid Iqbal &amp; Engineering provides civil construction work for residential, commercial, and institutional projects. Our licensed team brings more than 20 years of experience to each project.</p>
+    <p>Wajid Iqbal &amp; Engineering provides civil construction work for residential, commercial, and institutional projects in Karachi.</p>
   text2: |
     <h3>Project work</h3>
     <ul>
@@ -30,9 +30,9 @@ checklist:
   enabled: 1
   title: "What to expect"
   items:
-    - Licensed engineering and construction services
-    - More than 20 years of industry experience
-    - Experienced project specialists
+    - Engineering and construction support
+    - Project planning and coordination
+    - On-site project support
     - Service across Karachi
 
 accordion:

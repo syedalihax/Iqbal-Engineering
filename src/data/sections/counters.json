@@ -1,10 +1,10 @@
 {
     "items": [
         {
-            "value": "20",
-            "label": "Years",
-            "plus": true,
-            "title": "Years of Experience"
+            "value": "6",
+            "label": "Projects",
+            "plus": false,
+            "title": "Portfolio Projects"
         },
         {
             "value": "3",
