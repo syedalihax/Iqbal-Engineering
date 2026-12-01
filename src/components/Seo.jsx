@@ -3,7 +3,7 @@ import appData from "@data/app.json";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://iqbal-engineering.vercel.app").replace(/\/+$/, "");
 const defaultDescription =
-  "Licensed engineering and construction services in Karachi, backed by more than 20 years of experience.";
+  "Construction and engineering services for residential, commercial, and civil projects in Karachi.";
 const socialImage = `${siteUrl}/images/projects/civil-foundation.webp`;
 
 const Seo = ({ title, description = defaultDescription, path = "/", localBusiness = false }) => {
@@ -11,21 +11,13 @@ const Seo = ({ title, description = defaultDescription, path = "/", localBusines
     ? `${title} | ${appData.settings.siteName}`
     : appData.settings.siteName;
   const canonicalUrl = `${siteUrl}${path}`;
+  const isPreview = process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
   const businessSchema = {
     "@context": "https://schema.org",
     "@type": "GeneralContractor",
     name: appData.settings.siteName,
     url: siteUrl,
     image: socialImage,
-    telephone: "+923000288366",
-    email: "Wajidiqbal&engineering66@gmail.com",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Street No. 2, Near Chase Up, Hassan Square",
-      addressLocality: "Karachi",
-      addressRegion: "Sindh",
-      addressCountry: "PK"
-    },
     areaServed: {
       "@type": "City",
       name: "Karachi"
@@ -36,7 +28,7 @@ const Seo = ({ title, description = defaultDescription, path = "/", localBusines
     <Head>
       <title>{pageTitle}</title>
       <meta name="description" content={description} />
-      <meta name="robots" content="index,follow" />
+      <meta name="robots" content={isPreview ? "noindex,nofollow" : "index,follow"} />
       <link rel="canonical" href={canonicalUrl} />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content={appData.settings.siteName} />
