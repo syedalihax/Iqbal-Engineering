@@ -3,7 +3,8 @@ title: School DHA
 image: /images/projects/school-dha.webp
 short: "Educational facility construction in DHA, Karachi."
 location: DHA, Karachi
-category: Institutional Construction
+category: Institutional Construction,
+
 ---
 
 ### School DHA
