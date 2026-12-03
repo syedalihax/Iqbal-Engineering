@@ -5,6 +5,14 @@ const test = require("node:test");
 const { execFileSync } = require("node:child_process");
 const { validateContactValues } = require("../src/lib/contact.js");
 const {
+  ADMIN_SESSION_COOKIE,
+  ADMIN_SESSION_MAX_AGE,
+  createAdminSessionToken,
+  hasValidAdminSession,
+  isAdminPasswordValid,
+  requireAdminKey
+} = require("../src/lib/admin-security.js");
+const {
   createProjectId,
   normalizeProjectInput,
   validateInquiryInput
@@ -20,6 +28,7 @@ test("required public routes exist", () => {
     "src/pages/projects.jsx",
     "src/pages/contact.jsx",
     "src/pages/admin/index.jsx",
+    "src/pages/api/admin/session.js",
     "src/pages/api/inquiries/index.js",
     "src/pages/api/projects/index.js",
     "src/pages/api/projects/[id].js",
@@ -81,6 +90,70 @@ test("inquiry validation accepts complete details and rejects malformed email", 
     subject: "House project",
     message: "Please call me."
   }).error, /valid email/);
+});
+
+test("admin login validates the shared secret and expires signed sessions", () => {
+  const secret = "test-admin-session-secret-24";
+  const now = 1764780000;
+  const token = createAdminSessionToken(secret, now);
+  const request = {
+    headers: {
+      cookie: `other=value; ${ADMIN_SESSION_COOKIE}=${token}`
+    }
+  };
+
+  assert.equal(isAdminPasswordValid(secret, secret), true);
+  assert.equal(isAdminPasswordValid("incorrect", secret), false);
+  assert.equal(createAdminSessionToken("too-short", now), null);
+  assert.equal(hasValidAdminSession(request, secret, now + 1), true);
+  assert.equal(hasValidAdminSession(request, secret, now + ADMIN_SESSION_MAX_AGE + 1), false);
+  assert.equal(
+    hasValidAdminSession({
+      headers: { cookie: `${ADMIN_SESSION_COOKIE}=${token}x` }
+    }, secret, now + 1),
+    false
+  );
+
+  const previousSecret = process.env.ADMIN_DASHBOARD_SECRET;
+  process.env.ADMIN_DASHBOARD_SECRET = secret;
+  try {
+    const activeToken = createAdminSessionToken(secret);
+    const activeRequest = {
+      headers: {
+        cookie: `${ADMIN_SESSION_COOKIE}=${activeToken}`
+      }
+    };
+    const response = {
+      statusCode: null,
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json() {
+        return this;
+      }
+    };
+    assert.equal(requireAdminKey(activeRequest, response), true);
+
+    const unauthenticatedResponse = {
+      statusCode: null,
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json() {
+        return this;
+      }
+    };
+    assert.equal(requireAdminKey({ headers: {} }, unauthenticatedResponse), false);
+    assert.equal(unauthenticatedResponse.statusCode, 401);
+  } finally {
+    if (previousSecret === undefined) {
+      delete process.env.ADMIN_DASHBOARD_SECRET;
+    } else {
+      process.env.ADMIN_DASHBOARD_SECRET = previousSecret;
+    }
+  }
 });
 
 test("project input requires Cloudinary images for new projects", () => {

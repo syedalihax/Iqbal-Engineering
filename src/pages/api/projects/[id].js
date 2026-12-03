@@ -1,6 +1,6 @@
 import { getDatabase } from "@library/mongodb";
 import { deleteCloudinaryProjectImage } from "@library/cloudinary";
-import { requireAdminKey } from "@library/admin-security";
+const { requireAdminKey } = require("@library/admin-security");
 import { getProjectsData } from "@library/projects";
 const { normalizeProjectInput } = require("@library/project-validation");
 

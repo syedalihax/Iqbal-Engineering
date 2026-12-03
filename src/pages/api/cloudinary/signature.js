@@ -1,4 +1,4 @@
-import { requireAdminKey } from "@library/admin-security";
+const { requireAdminKey } = require("@library/admin-security");
 import { createProjectUploadSignature } from "@library/cloudinary";
 
 export default function handler(req, res) {

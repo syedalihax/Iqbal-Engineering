@@ -1,7 +1,7 @@
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import appData from "@data/app.json";
 import { getProjectsData } from "@library/projects";
 import { getSortedServicesData } from "@library/services";
@@ -58,7 +58,11 @@ function Icon({ name, className }) {
 
 function AdminDashboard({ projects, services }) {
   const [projectList, setProjectList] = useState(projects);
-  const [adminKey, setAdminKey] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginStatus, setLoginStatus] = useState("");
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingId, setEditingId] = useState("");
   const [projectForm, setProjectForm] = useState(EMPTY_PROJECT);
@@ -68,6 +72,53 @@ function AdminDashboard({ projects, services }) {
   const [inquiries, setInquiries] = useState(null);
   const [inquiryStatus, setInquiryStatus] = useState("");
   const [isLoadingInquiries, setIsLoadingInquiries] = useState(false);
+
+  const handleAdminLogin = async (event) => {
+    event.preventDefault();
+    setIsLoggingIn(true);
+    setLoginStatus("");
+
+    try {
+      const response = await fetch("/api/admin/session", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: loginPassword })
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || "Could not sign in.");
+      }
+
+      setLoginPassword("");
+      setIsAuthenticated(true);
+    } catch (error) {
+      console.error("Could not sign in to admin dashboard:", error);
+      setLoginStatus(error.message || "Could not sign in.");
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+
+  const handleAdminLogout = async () => {
+    try {
+      const response = await fetch("/api/admin/session", {
+        method: "DELETE",
+        credentials: "same-origin"
+      });
+      if (!response.ok) {
+        throw new Error("Could not sign out.");
+      }
+
+      setInquiries(null);
+      setIsAuthenticated(false);
+      setInquiryStatus("");
+      setLoginStatus("");
+    } catch (error) {
+      console.error("Could not sign out of admin dashboard:", error);
+      setInquiryStatus(error.message || "Could not sign out.");
+    }
+  };
 
   const refreshProjects = async () => {
     const response = await fetch("/api/projects");
@@ -114,18 +165,12 @@ function AdminDashboard({ projects, services }) {
       event.target.value = "";
       return;
     }
-    if (!adminKey) {
-      setProjectStatus("Enter the admin key before uploading an image.");
-      event.target.value = "";
-      return;
-    }
-
     setIsUploadingImage(true);
     setProjectStatus("");
     try {
       const signatureResponse = await fetch("/api/cloudinary/signature", {
         method: "POST",
-        headers: { Authorization: `Bearer ${adminKey}` }
+        credentials: "same-origin"
       });
       const signature = await signatureResponse.json();
       if (!signatureResponse.ok) {
@@ -167,10 +212,6 @@ function AdminDashboard({ projects, services }) {
 
   const handleProjectSubmit = async (event) => {
     event.preventDefault();
-    if (!adminKey) {
-      setProjectStatus("Enter the admin key before saving.");
-      return;
-    }
 
     setIsSavingProject(true);
     setProjectStatus("");
@@ -179,9 +220,9 @@ function AdminDashboard({ projects, services }) {
         editingId ? `/api/projects/${encodeURIComponent(editingId)}` : "/api/projects",
         {
           method: editingId ? "PUT" : "POST",
+          credentials: "same-origin",
           headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${adminKey}`
+            "Content-Type": "application/json"
           },
           body: JSON.stringify(projectForm)
         }
@@ -203,17 +244,13 @@ function AdminDashboard({ projects, services }) {
   };
 
   const handleProjectDelete = async (project) => {
-    if (!adminKey) {
-      setProjectStatus("Enter the admin key before deleting a project.");
-      return;
-    }
     if (!window.confirm(`Delete "${project.title}" from the website?`)) return;
 
     setProjectStatus("");
     try {
       const response = await fetch(`/api/projects/${encodeURIComponent(project.id)}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${adminKey}` }
+        credentials: "same-origin"
       });
       const result = await response.json();
       if (!response.ok && !result.deleted) {
@@ -228,20 +265,20 @@ function AdminDashboard({ projects, services }) {
     }
   };
 
-  const loadInquiries = async () => {
-    if (!adminKey) {
-      setInquiryStatus("Enter the admin key in Project portfolio to view inquiries.");
-      return;
-    }
-
+  const loadInquiries = useCallback(async () => {
     setIsLoadingInquiries(true);
     setInquiryStatus("");
     try {
       const response = await fetch("/api/inquiries", {
-        headers: { Authorization: `Bearer ${adminKey}` }
+        credentials: "same-origin"
       });
       const result = await response.json();
       if (!response.ok) {
+        if (response.status === 401) {
+          setIsAuthenticated(false);
+          setInquiries(null);
+          setLoginStatus("Your admin session expired. Please sign in again.");
+        }
         throw new Error(result.error || "Could not load inquiries.");
       }
       setInquiries(result);
@@ -251,15 +288,106 @@ function AdminDashboard({ projects, services }) {
     } finally {
       setIsLoadingInquiries(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    const checkSession = async () => {
+      try {
+        const response = await fetch("/api/admin/session", {
+          credentials: "same-origin"
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || "Could not check admin session.");
+        }
+        if (active) {
+          setIsAuthenticated(result.authenticated);
+        }
+      } catch (error) {
+        if (active) {
+          setLoginStatus(error.message || "Could not check admin session.");
+        }
+      } finally {
+        if (active) {
+          setIsCheckingSession(false);
+        }
+      }
+    };
+
+    checkSession();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadInquiries();
+    }
+  }, [isAuthenticated, loadInquiries]);
+
+  const pageHead = (
+    <Head>
+      <title>Admin dashboard | {appData.settings.siteName}</title>
+      <meta name="robots" content="noindex,nofollow" />
+      <meta name="description" content="Website administration." />
+    </Head>
+  );
+
+  if (isCheckingSession) {
+    return (
+      <>
+        {pageHead}
+        <main className={styles.loginPage}>
+          <p className={styles.loginStatus} role="status">Checking admin session...</p>
+        </main>
+      </>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <>
+        {pageHead}
+        <main className={styles.loginPage}>
+          <section className={styles.loginCard}>
+            <Link className={styles.loginBrand} href="/" aria-label={`${appData.settings.siteName} home`}>
+              <Image src={appData.header.logo.image} alt="" width={48} height={48} priority />
+              <span>
+                <strong>Wajid Iqbal</strong>
+                <small>ENGINEERING</small>
+              </span>
+            </Link>
+            <p className={styles.loginEyebrow}>Admin portal</p>
+            <h1>Sign in</h1>
+            <p className={styles.loginDescription}>Enter the admin password to manage projects and view inquiries.</p>
+            <form className={styles.loginForm} onSubmit={handleAdminLogin}>
+              <label className={styles.loginField} htmlFor="admin-password">Admin password</label>
+              <input
+                id="admin-password"
+                type="password"
+                autoComplete="current-password"
+                value={loginPassword}
+                onChange={(event) => setLoginPassword(event.target.value)}
+                required
+              />
+              <button className={styles.loginButton} type="submit" disabled={isLoggingIn}>
+                {isLoggingIn ? "Signing in..." : "Sign in"}
+              </button>
+              {loginStatus && <p className={styles.loginStatus} role="alert">{loginStatus}</p>}
+            </form>
+            <Link className={styles.loginBackLink} href="/">Back to website</Link>
+          </section>
+        </main>
+      </>
+    );
+  }
 
   return (
     <>
-      <Head>
-        <title>Admin dashboard | {appData.settings.siteName}</title>
-        <meta name="robots" content="noindex,nofollow" />
-        <meta name="description" content="Website administration." />
-      </Head>
+      {pageHead}
       <div className={styles.shell} id="overview">
         <aside className={styles.sidebar}>
           <Link className={styles.brand} href="/" aria-label={`${appData.settings.siteName} home`}>
@@ -292,6 +420,9 @@ function AdminDashboard({ projects, services }) {
         <main className={styles.main}>
           <header className={styles.topbar}>
             <div className={styles.breadcrumb}><strong>Dashboard</strong></div>
+            <button className={styles.textButton} type="button" onClick={handleAdminLogout}>
+              Log out
+            </button>
           </header>
 
           <div className={styles.content}>
@@ -315,16 +446,6 @@ function AdminDashboard({ projects, services }) {
                 <div className={styles.panelHeader}>
                   <div><h2>Project portfolio</h2><p>Latest projects from the website.</p></div>
                   <div className={styles.projectTools}>
-                    <label className={styles.adminKeyField}>
-                      <span>Admin key</span>
-                      <input
-                        type="password"
-                        autoComplete="off"
-                        value={adminKey}
-                        onChange={(event) => setAdminKey(event.target.value)}
-                        aria-label="Admin key for project changes"
-                      />
-                    </label>
                     <button className={styles.actionButton} type="button" onClick={openNewProjectForm}>
                       Add project
                     </button>
@@ -399,7 +520,7 @@ function AdminDashboard({ projects, services }) {
                 <div className={styles.panelHeader}>
                   <div><h2>Inquiries</h2><p>Contact form submissions.</p></div>
                   <button className={styles.textButton} type="button" onClick={loadInquiries} disabled={isLoadingInquiries}>
-                    {isLoadingInquiries ? "Loading..." : "Load inquiries"}
+                    {isLoadingInquiries ? "Loading..." : inquiries ? "Refresh" : "Load inquiries"}
                   </button>
                 </div>
                 {inquiryStatus && <p className={styles.inquiryStatus} role="status">{inquiryStatus}</p>}
@@ -418,11 +539,17 @@ function AdminDashboard({ projects, services }) {
                     ))}
                   </div>
                 ) : (
-                <div className={styles.emptyState}>
-                  <span className={styles.emptyIcon}><Icon name="inbox" /></span>
-                  <h3>{inquiries ? "No inquiries yet" : "Load saved inquiries"}</h3>
-                  <p>{inquiries ? "New contact form submissions will appear here." : "Use the button above to view contact messages."}</p>
-                </div>
+                  <div className={styles.emptyState}>
+                    <span className={styles.emptyIcon}><Icon name="inbox" /></span>
+                    <h3>{isLoadingInquiries ? "Loading inquiries" : inquiries ? "No inquiries yet" : "Inquiries unavailable"}</h3>
+                    <p>
+                      {isLoadingInquiries
+                        ? "Please wait while saved contact messages load."
+                        : inquiries
+                          ? "New contact form submissions will appear here."
+                          : "Use the button above to try loading contact messages again."}
+                    </p>
+                  </div>
                 )}
               </article>
             </section>

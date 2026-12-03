@@ -1,5 +1,5 @@
 import { getDatabase } from "@library/mongodb";
-import { requireAdminKey } from "@library/admin-security";
+const { requireAdminKey } = require("@library/admin-security");
 const { validateInquiryInput } = require("@library/project-validation");
 
 export const config = {

@@ -1,6 +1,6 @@
 import { getDatabase } from "@library/mongodb";
 import { getProjectsData } from "@library/projects";
-import { requireAdminKey } from "@library/admin-security";
+const { requireAdminKey } = require("@library/admin-security");
 const { createProjectId, normalizeProjectInput } = require("@library/project-validation");
 
 export default async function handler(req, res) {
