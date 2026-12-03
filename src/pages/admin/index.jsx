@@ -137,6 +137,7 @@ function AdminDashboard({ projects, services }) {
       formData.append("api_key", signature.apiKey);
       formData.append("timestamp", String(signature.timestamp));
       formData.append("folder", signature.folder);
+      formData.append("public_id", signature.publicId);
       formData.append("allowed_formats", signature.allowedFormats);
       formData.append("signature", signature.signature);
 

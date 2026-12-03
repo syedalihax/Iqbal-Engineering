@@ -1,4 +1,4 @@
-import { createHash } from "crypto";
+import { createHash, randomUUID } from "crypto";
 
 const PROJECT_IMAGE_FOLDER = "iqbal-engineering/projects";
 
@@ -28,9 +28,11 @@ function createSignature(params, apiSecret) {
 export function createProjectUploadSignature() {
   const { cloudName, apiKey, apiSecret } = getCloudinaryConfig();
   const timestamp = Math.floor(Date.now() / 1000);
+  const publicId = `${PROJECT_IMAGE_FOLDER}/${randomUUID()}`;
   const params = {
     allowed_formats: "jpg,png,webp",
     folder: PROJECT_IMAGE_FOLDER,
+    public_id: publicId,
     timestamp
   };
 
@@ -39,6 +41,7 @@ export function createProjectUploadSignature() {
     apiKey,
     allowedFormats: params.allowed_formats,
     folder: PROJECT_IMAGE_FOLDER,
+    publicId,
     timestamp,
     signature: createSignature(params, apiSecret)
   };

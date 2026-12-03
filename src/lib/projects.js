@@ -87,12 +87,15 @@ export async function getProjectDataWithOverrides(id, projects = null) {
       '"': '&quot;',
       "'": '&#39;'
     })[character])
+    const contentHtml = markdownData.contentHtml && markdownData.image
+      ? markdownData.contentHtml.replaceAll(markdownData.image, escapeHtml(project.image))
+      : `<figure><img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.title)}"></figure>`
 
     return {
       ...markdownData,
       ...project,
-      contentHtml: `<figure><img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.title)}"></figure>`,
-      slider: undefined
+      contentHtml,
+      slider: project.slider || markdownData.slider
     }
   }
 
