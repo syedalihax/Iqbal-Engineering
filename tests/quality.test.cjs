@@ -14,6 +14,7 @@ test("required public routes exist", () => {
     "src/pages/services.jsx",
     "src/pages/projects.jsx",
     "src/pages/contact.jsx",
+    "src/pages/admin/index.jsx",
     "src/pages/services/[id].jsx",
     "src/pages/projects/[id].jsx"
   ];
