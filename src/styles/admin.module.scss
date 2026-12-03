@@ -704,11 +704,6 @@
   }
 }
 
-.inquiryList {
-  max-height: 520px;
-  overflow: auto;
-}
-
 .inquiryRow {
   padding: 14px 18px;
   border-bottom: 1px solid #f0f0ed;
@@ -971,26 +966,22 @@
   }
 
   .navigation {
-    display: flex;
-    overflow-x: auto;
-    gap: 3px;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
   }
 
   .navLink {
-    min-height: 42px;
-    flex: 0 0 auto;
-    gap: 7px;
-    padding: 0 10px;
-    font-size: 10px;
+    min-width: 0;
+    min-height: 40px;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 2px;
+    font-size: 8px;
 
     svg {
-      width: 15px;
-      height: 15px;
+      width: 13px;
+      height: 13px;
     }
   }
 
@@ -1025,7 +1016,6 @@
     gap: 10px;
   }
 
-  .navOverview,
   .sidebarBottom,
   .breadcrumb,
   .overviewIntro {
@@ -1044,7 +1034,7 @@
     justify-content: space-between;
   }
 
-  .mobileSiteLink {
+  .shell .mobileSiteLink {
     display: inline-flex;
     min-height: 39px;
     align-items: center;
@@ -1124,24 +1114,66 @@
   }
 
   .inquiryDetails {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .inquiryRow {
+    padding: 12px 14px;
+  }
+
+  .inquiryDetails dt,
+  .inquiryDetails a,
+  .inquiryCurrentStatus > span,
+  .inquiryCurrentStatus > strong,
+  .inquiryStatusControl {
+    font-size: 8px;
+  }
+
+  .inquiryDetails dd {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .inquiryTextField {
+    gap: 4px;
+    margin-top: 10px;
+  }
+
+  .inquiryTextField > strong {
+    font-size: 8px;
+  }
+
+  .inquiryTextField h3 {
+    font-size: 10px;
+  }
+
+  .inquiryTextField p {
+    font-size: 9px;
   }
 
   .inquiryActions {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 9px;
   }
 
   .inquiryCurrentStatus {
-    flex: 1 1 100%;
+    margin-right: 0;
   }
 
   .inquiryStatusControl {
-    flex: 1;
+    min-width: 0;
   }
 
   .inquiryStatusControl select {
     width: 100%;
     min-width: 0;
+  }
+
+  .inquiryActionButton {
+    width: 100%;
   }
 
   .projectRow {
