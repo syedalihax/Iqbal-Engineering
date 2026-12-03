@@ -49,6 +49,7 @@ export const sliderProps = {
       delay: 5000
     },
     loop: true,
+    navigation: true,
     pagination: {
       el: ".swiper-pagination",
       clickable: true

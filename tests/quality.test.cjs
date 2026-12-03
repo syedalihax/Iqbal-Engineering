@@ -216,6 +216,83 @@ test("project input requires Cloudinary images for new projects", () => {
   }, { allowLocalImage: true }).error);
 });
 
+test("project validation accepts a Cloudinary image gallery and selects its first image as cover", () => {
+  const previousCloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  process.env.CLOUDINARY_CLOUD_NAME = "test-cloud";
+  const project = {
+    title: "Gallery Project",
+    short: "Residential construction.",
+    location: "Karachi",
+    category: "Residential Construction",
+    image: "https://res.cloudinary.com/test-cloud/image/upload/v123/iqbal-engineering/projects/old.jpg",
+    imagePublicId: "iqbal-engineering/projects/old",
+    images: [
+      {
+        url: "https://res.cloudinary.com/test-cloud/image/upload/v123/iqbal-engineering/projects/cover.jpg",
+        publicId: "iqbal-engineering/projects/cover",
+        alt: "Project exterior"
+      },
+      {
+        url: "https://res.cloudinary.com/test-cloud/image/upload/v123/iqbal-engineering/projects/interior.jpg",
+        publicId: "iqbal-engineering/projects/interior"
+      }
+    ]
+  };
+
+  try {
+    const result = normalizeProjectInput(project);
+    assert.equal(result.error, undefined);
+    assert.equal(result.values.images.length, 2);
+    assert.equal(result.values.image, project.images[0].url);
+    assert.equal(result.values.imagePublicId, project.images[0].publicId);
+    assert.equal(result.values.images[0].alt, "Project exterior");
+  } finally {
+    if (previousCloudName === undefined) {
+      delete process.env.CLOUDINARY_CLOUD_NAME;
+    } else {
+      process.env.CLOUDINARY_CLOUD_NAME = previousCloudName;
+    }
+  }
+});
+
+test("project validation rejects galleries over 20 and invalid Cloudinary image references", () => {
+  const previousCloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  process.env.CLOUDINARY_CLOUD_NAME = "test-cloud";
+  const baseProject = {
+    title: "Gallery Project",
+    short: "Residential construction.",
+    location: "Karachi",
+    category: "Residential Construction"
+  };
+  const image = {
+    url: "https://res.cloudinary.com/test-cloud/image/upload/v123/iqbal-engineering/projects/cover.jpg",
+    publicId: "iqbal-engineering/projects/cover"
+  };
+
+  try {
+    assert.match(normalizeProjectInput({
+      ...baseProject,
+      images: Array.from({ length: 21 }, (_, index) => ({
+        ...image,
+        url: `https://res.cloudinary.com/test-cloud/image/upload/v123/iqbal-engineering/projects/image-${index}.jpg`,
+        publicId: `iqbal-engineering/projects/image-${index}`
+      }))
+    }).error, /at most 20/);
+    assert.match(normalizeProjectInput({
+      ...baseProject,
+      image: image.url,
+      imagePublicId: image.publicId,
+      images: [{ ...image, url: "https://other.example/image.jpg" }]
+    }).error, /valid Cloudinary image/);
+  } finally {
+    if (previousCloudName === undefined) {
+      delete process.env.CLOUDINARY_CLOUD_NAME;
+    } else {
+      process.env.CLOUDINARY_CLOUD_NAME = previousCloudName;
+    }
+  }
+});
+
 test("existing local image references resolve to public files", () => {
   const folders = ["src"];
   const imagePattern = /\/images\/[A-Za-z0-9_./-]+\.(?:webp|png|jpe?g|svg)/g;

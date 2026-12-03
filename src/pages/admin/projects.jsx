@@ -5,6 +5,10 @@ import AdminShell, { useAdminSession } from "@components/admin/AdminShell";
 import { getProjectsData } from "@library/projects";
 import styles from "../../styles/admin.module.scss";
 
+const MAX_PROJECT_IMAGES = 20;
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+const ACCEPTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
 const EMPTY_PROJECT = {
   title: "",
   short: "",
@@ -12,8 +16,78 @@ const EMPTY_PROJECT = {
   category: "",
   description: "",
   image: "",
-  imagePublicId: ""
+  imagePublicId: "",
+  images: [],
+  fallbackImage: "",
+  fallbackImagePublicId: ""
 };
+
+function getProjectImages(project) {
+  if (Array.isArray(project.images) && project.images.length) {
+    return project.images.map((image) => ({ ...image }));
+  }
+  if (project.image && project.imagePublicId) {
+    return [{
+      url: project.image,
+      publicId: project.imagePublicId,
+      alt: project.title ? `${project.title} project image` : ""
+    }];
+  }
+  return [];
+}
+
+function getFileKey(file) {
+  return `${file.name}:${file.size}:${file.lastModified}`;
+}
+
+function uploadImageToCloudinary(file, signature, onProgress) {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("api_key", signature.apiKey);
+    formData.append("timestamp", String(signature.timestamp));
+    formData.append("folder", signature.folder);
+    formData.append("public_id", signature.publicId);
+    formData.append("allowed_formats", signature.allowedFormats);
+    formData.append("signature", signature.signature);
+
+    request.open(
+      "POST",
+      `https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`
+    );
+    request.upload.addEventListener("progress", (event) => {
+      if (event.lengthComputable) {
+        onProgress(event.loaded / event.total);
+      }
+    });
+    request.addEventListener("load", () => {
+      let result;
+      try {
+        result = JSON.parse(request.responseText);
+      } catch {
+        reject(new Error("Cloudinary returned an invalid upload response."));
+        return;
+      }
+      if (
+        !result ||
+        typeof result !== "object" ||
+        request.status < 200 ||
+        request.status >= 300 ||
+        !result.secure_url ||
+        !result.public_id
+      ) {
+        reject(new Error(result.error?.message || "Cloudinary could not upload this image."));
+        return;
+      }
+      resolve(result);
+    });
+    request.addEventListener("error", () => {
+      reject(new Error("A network error interrupted the image upload."));
+    });
+    request.send(formData);
+  });
+}
 
 function ProjectsAdminContent({ projects }) {
   const { expireSession } = useAdminSession();
@@ -24,6 +98,7 @@ function ProjectsAdminContent({ projects }) {
   const [projectStatus, setProjectStatus] = useState("");
   const [isSavingProject, setIsSavingProject] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(null);
 
   const refreshProjects = async () => {
     const response = await fetch("/api/projects", { credentials: "same-origin" });
@@ -39,12 +114,14 @@ function ProjectsAdminContent({ projects }) {
 
   const openNewProjectForm = () => {
     setEditingId("");
-    setProjectForm(EMPTY_PROJECT);
+    setProjectForm({ ...EMPTY_PROJECT, images: [] });
     setProjectStatus("");
+    setUploadProgress(null);
     setEditorOpen(true);
   };
 
   const openEditProjectForm = (project) => {
+    const images = getProjectImages(project);
     setEditingId(project.id);
     setProjectForm({
       title: project.title || "",
@@ -52,10 +129,14 @@ function ProjectsAdminContent({ projects }) {
       location: project.location || "",
       category: project.category || "",
       description: project.description || "",
-      image: project.image || "",
-      imagePublicId: project.imagePublicId || ""
+      image: images[0]?.url || project.image || "",
+      imagePublicId: images[0]?.publicId || project.imagePublicId || "",
+      images,
+      fallbackImage: images.length ? "" : project.image || "",
+      fallbackImagePublicId: images.length ? "" : project.imagePublicId || ""
     });
     setProjectStatus("");
+    setUploadProgress(null);
     setEditorOpen(true);
   };
 
@@ -65,65 +146,135 @@ function ProjectsAdminContent({ projects }) {
   };
 
   const handleImageUpload = async (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (!files.length) return;
 
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
-      setProjectStatus("Choose a JPG, PNG, or WebP image smaller than 10 MB.");
-      event.target.value = "";
+    const invalidFile = files.find((file) => {
+      const extension = file.name.split(".").pop()?.toLowerCase();
+      const acceptedExtension = ["jpg", "jpeg", "png", "webp"].includes(extension);
+      return (
+        (!ACCEPTED_IMAGE_TYPES.has(file.type) && !acceptedExtension) ||
+        file.size > MAX_IMAGE_SIZE
+      );
+    });
+    if (invalidFile) {
+      setProjectStatus(`${invalidFile.name} must be a JPG, JPEG, PNG, or WebP image up to 10 MB.`);
+      return;
+    }
+
+    const seenKeys = new Set();
+    const newFiles = files.filter((file) => {
+      const fileKey = getFileKey(file);
+      if (seenKeys.has(fileKey) || projectForm.images.some((image) => image.uploadKey === fileKey)) {
+        return false;
+      }
+      seenKeys.add(fileKey);
+      return true;
+    });
+    if (!newFiles.length) {
+      setProjectStatus("Those images have already been selected.");
+      return;
+    }
+
+    const availableSlots = MAX_PROJECT_IMAGES - projectForm.images.length;
+    if (newFiles.length > availableSlots) {
+      setProjectStatus(`A project can have at most ${MAX_PROJECT_IMAGES} images.`);
       return;
     }
 
     setIsUploadingImage(true);
     setProjectStatus("");
+    setUploadProgress({ completed: 0, total: newFiles.length, percent: 0, name: newFiles[0].name });
+    let uploadedCount = 0;
     try {
-      const signatureResponse = await fetch("/api/cloudinary/signature", {
-        method: "POST",
-        credentials: "same-origin"
-      });
-      const signature = await signatureResponse.json();
-      if (!signatureResponse.ok) {
-        if (signatureResponse.status === 401) {
-          expireSession();
+      for (let index = 0; index < newFiles.length; index += 1) {
+        const file = newFiles[index];
+        setUploadProgress({ completed: index, total: newFiles.length, percent: 0, name: file.name });
+
+        const signatureResponse = await fetch("/api/cloudinary/signature", {
+          method: "POST",
+          credentials: "same-origin"
+        });
+        const signature = await signatureResponse.json();
+        if (!signatureResponse.ok) {
+          if (signatureResponse.status === 401) {
+            expireSession();
+          }
+          throw new Error(signature.error || `Could not prepare ${file.name} for upload.`);
         }
-        throw new Error(signature.error || "Could not prepare image upload.");
+
+        const upload = await uploadImageToCloudinary(file, signature, (fileProgress) => {
+          const percent = Math.round(((index + fileProgress) / newFiles.length) * 100);
+          setUploadProgress({ completed: index, total: newFiles.length, percent, name: file.name });
+        });
+        const uploadedImage = {
+          url: upload.secure_url,
+          publicId: upload.public_id,
+          alt: "",
+          uploadKey: getFileKey(file)
+        };
+        setProjectForm((current) => {
+          const images = [...current.images, uploadedImage];
+          return {
+            ...current,
+            images,
+            image: current.images.length ? current.image : uploadedImage.url,
+            imagePublicId: current.images.length ? current.imagePublicId : uploadedImage.publicId
+          };
+        });
+        uploadedCount += 1;
+        setUploadProgress({
+          completed: uploadedCount,
+          total: newFiles.length,
+          percent: Math.round((uploadedCount / newFiles.length) * 100),
+          name: newFiles[index + 1]?.name || file.name
+        });
       }
-
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("api_key", signature.apiKey);
-      formData.append("timestamp", String(signature.timestamp));
-      formData.append("folder", signature.folder);
-      formData.append("public_id", signature.publicId);
-      formData.append("allowed_formats", signature.allowedFormats);
-      formData.append("signature", signature.signature);
-
-      const uploadResponse = await fetch(
-        `https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`,
-        { method: "POST", body: formData }
-      );
-      const upload = await uploadResponse.json();
-      if (!uploadResponse.ok || !upload.secure_url || !upload.public_id) {
-        throw new Error(upload.error?.message || "Cloudinary could not upload this image.");
-      }
-
-      setProjectForm((current) => ({
-        ...current,
-        image: upload.secure_url,
-        imagePublicId: upload.public_id
-      }));
-      setProjectStatus("Image uploaded.");
+      setProjectStatus(`${uploadedCount} image${uploadedCount === 1 ? "" : "s"} uploaded successfully.`);
     } catch (error) {
-      console.error("Could not upload project image:", error);
-      setProjectStatus(error.message || "Could not upload project image.");
+      console.error("Could not upload project images:", error);
+      setProjectStatus(
+        uploadedCount
+          ? `Uploaded ${uploadedCount} of ${newFiles.length} images. ${error.message || "The next image failed."}`
+          : error.message || "Could not upload project images."
+      );
     } finally {
       setIsUploadingImage(false);
-      event.target.value = "";
+      setUploadProgress(null);
     }
+  };
+
+  const handleSetPrimaryImage = (index) => {
+    setProjectForm((current) => {
+      const images = [...current.images];
+      const [primaryImage] = images.splice(index, 1);
+      images.unshift(primaryImage);
+      return {
+        ...current,
+        images,
+        image: primaryImage.url,
+        imagePublicId: primaryImage.publicId
+      };
+    });
+  };
+
+  const handleRemoveImage = (index) => {
+    setProjectForm((current) => {
+      const images = current.images.filter((_, imageIndex) => imageIndex !== index);
+      const primaryImage = images[0];
+      return {
+        ...current,
+        images,
+        image: primaryImage?.url || current.fallbackImage,
+        imagePublicId: primaryImage?.publicId || current.fallbackImagePublicId
+      };
+    });
   };
 
   const handleProjectSubmit = async (event) => {
     event.preventDefault();
+    if (isUploadingImage) return;
     setIsSavingProject(true);
     setProjectStatus("");
 
@@ -134,7 +285,10 @@ function ProjectsAdminContent({ projects }) {
           method: editingId ? "PUT" : "POST",
           credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(projectForm)
+          body: JSON.stringify({
+            ...projectForm,
+            images: projectForm.images.map(({ url, publicId, alt }) => ({ url, publicId, alt }))
+          })
         }
       );
       const result = await response.json();
@@ -197,11 +351,20 @@ function ProjectsAdminContent({ projects }) {
             {projectList.map((project) => (
               <div className={styles.projectRow} key={project.id}>
                 <Link href={`/projects/${project.id}`} className={styles.projectPreview}>
-                  <Image src={project.image} alt="" width={76} height={62} className={styles.projectImage} />
+                  <Image
+                    src={project.images?.[0]?.url || project.image}
+                    alt={project.title ? `${project.title} project thumbnail` : ""}
+                    width={76}
+                    height={62}
+                    className={styles.projectImage}
+                  />
                 </Link>
                 <span className={styles.projectDetails}>
                   <Link href={`/projects/${project.id}`}><strong>{project.title}</strong></Link>
-                  <small>{project.category}</small>
+                  <small>
+                    {project.category}
+                    {project.images?.length > 0 && ` · ${project.images.length} Images`}
+                  </small>
                 </span>
                 <span className={styles.projectLocation}>{project.location}</span>
                 <div className={styles.projectActions}>
@@ -240,13 +403,57 @@ function ProjectsAdminContent({ projects }) {
                 <label className={styles.formWide}>Project details
                   <textarea name="description" value={projectForm.description} onChange={handleProjectChange} maxLength="5000" rows="4" />
                 </label>
-                <label className={styles.formWide}>Project image (JPG, PNG, WebP; up to 10 MB)
-                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageUpload} disabled={isUploadingImage} />
+                <label className={styles.formWide}>Project images (JPG, JPEG, PNG, WebP; up to 10 MB each, maximum 20)
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                    multiple
+                    onChange={handleImageUpload}
+                    disabled={isUploadingImage || isSavingProject}
+                  />
                 </label>
               </div>
-              {projectForm.image && (
+              {projectForm.images.length > 0 && (
+                <div className={styles.projectImagePreviews}>
+                  {projectForm.images.map((image, index) => (
+                    <div className={`${styles.projectImageCard} ${index === 0 ? styles.projectImageCardPrimary : ""}`} key={image.publicId}>
+                      <Image
+                        src={image.url}
+                        alt={image.alt || `${projectForm.title || "Project"} image ${index + 1}`}
+                        width={120}
+                        height={84}
+                        unoptimized
+                      />
+                      <div className={styles.projectImageCardActions}>
+                        {index === 0 ? (
+                          <span className={styles.primaryImageLabel}>Primary image</span>
+                        ) : (
+                          <button type="button" onClick={() => handleSetPrimaryImage(index)}>
+                            Set as primary
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={`Remove image ${index + 1}`}
+                          onClick={() => handleRemoveImage(index)}
+                          disabled={isUploadingImage || isSavingProject}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {projectForm.images.length === 0 && projectForm.image && (
                 <div className={styles.imagePreview}>
-                  <Image src={projectForm.image} alt="Selected project" width={120} height={84} unoptimized />
+                  <Image
+                    src={projectForm.image}
+                    alt={`${projectForm.title || "Project"} image`}
+                    width={120}
+                    height={84}
+                    unoptimized
+                  />
                   <span>{projectForm.imagePublicId ? "Cloudinary image ready" : "Current website image"}</span>
                 </div>
               )}
@@ -254,10 +461,15 @@ function ProjectsAdminContent({ projects }) {
                 <button className={styles.actionButton} type="submit" disabled={isSavingProject || isUploadingImage}>
                   {isSavingProject ? "Saving..." : "Save project"}
                 </button>
-                <button className={styles.cancelButton} type="button" onClick={() => setEditorOpen(false)}>
+                <button className={styles.cancelButton} type="button" onClick={() => setEditorOpen(false)} disabled={isUploadingImage || isSavingProject}>
                   Cancel
                 </button>
               </div>
+              {uploadProgress && (
+                <p className={styles.formStatus} role="status">
+                  Uploading {uploadProgress.completed + 1} of {uploadProgress.total}: {uploadProgress.name} ({uploadProgress.percent}%)
+                </p>
+              )}
               {projectStatus && <p className={styles.formStatus} role="status">{projectStatus}</p>}
             </form>
           )}

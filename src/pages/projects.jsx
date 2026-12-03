@@ -41,7 +41,7 @@ const Portfolio = (props) => {
               <div className="col-lg-6">
                 <div className="data">
                   <figure>
-                    <img src={item.image} alt={item.title} />
+                    <img src={item.images?.[0]?.url || item.image} alt={`${item.title} project cover`} />
                   </figure>
                 </div>
               </div>

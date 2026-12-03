@@ -30,7 +30,7 @@ export function createProjectUploadSignature() {
   const timestamp = Math.floor(Date.now() / 1000);
   const publicId = randomUUID();
   const params = {
-    allowed_formats: "jpg,png,webp",
+    allowed_formats: "jpg,jpeg,png,webp",
     folder: PROJECT_IMAGE_FOLDER,
     public_id: publicId,
     timestamp

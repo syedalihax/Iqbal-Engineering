@@ -140,6 +140,29 @@ const ProjectDetail = ( props ) => {
         </>
       }
 
+      {Array.isArray(postData.images) && postData.images.length > 0 && (
+        <div className="gap no-top project-detail-slider project-detail-slider--inset">
+          <div className="container-fluid g-0">
+            <Swiper
+              {...sliderProps.projDetailsSlider}
+              className="p-d-slider"
+            >
+              {postData.images.map((image, key) => (
+                <SwiperSlide key={`project-image-${image.publicId || key}`} className="swiper-slide">
+                  <figure>
+                    <img
+                      src={image.url}
+                      alt={image.alt || `${postData.title} project image ${key + 1}`}
+                    />
+                  </figure>
+                </SwiperSlide>
+              ))}
+              <div className="swiper-pagination" />
+            </Swiper>
+          </div>
+        </div>
+      )}
+
       <RelatedProjectsSection projects={props.related} />
 
       <CallToActionSection />

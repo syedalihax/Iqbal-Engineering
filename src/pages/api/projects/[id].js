@@ -4,6 +4,44 @@ const { requireAdminKey } = require("@library/admin-security");
 import { getProjectsData } from "@library/projects";
 const { normalizeProjectInput } = require("@library/project-validation");
 
+const PROJECT_IMAGE_FOLDER = "iqbal-engineering/projects";
+
+function getProjectImagePublicIds(project) {
+  const publicIds = new Set();
+  const images = Array.isArray(project?.images) ? project.images : [];
+
+  images.forEach((image) => {
+    if (
+      typeof image?.publicId === "string" &&
+      image.publicId.startsWith(`${PROJECT_IMAGE_FOLDER}/`)
+    ) {
+      publicIds.add(image.publicId);
+    }
+  });
+
+  if (
+    typeof project?.imagePublicId === "string" &&
+    project.imagePublicId.startsWith(`${PROJECT_IMAGE_FOLDER}/`)
+  ) {
+    publicIds.add(project.imagePublicId);
+  }
+
+  return Array.from(publicIds);
+}
+
+async function deleteProjectImages(publicIds) {
+  const failures = [];
+  for (const publicId of publicIds) {
+    try {
+      await deleteCloudinaryProjectImage(publicId);
+    } catch (error) {
+      console.error(`Could not delete Cloudinary project image ${publicId}:`, error);
+      failures.push(publicId);
+    }
+  }
+  return failures;
+}
+
 export default async function handler(req, res) {
   const { id } = req.query;
   if (typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
@@ -66,16 +104,12 @@ export default async function handler(req, res) {
       return res.status(503).json({ error: "Could not delete the project." });
     }
 
-    if (current?.imagePublicId) {
-      try {
-        await deleteCloudinaryProjectImage(current.imagePublicId);
-      } catch (error) {
-        console.error("Project was deleted but its Cloudinary image remains:", error);
-        return res.status(502).json({
-          deleted: true,
-          error: "Project was removed, but its Cloudinary image could not be deleted."
-        });
-      }
+    const failedDeletions = await deleteProjectImages(getProjectImagePublicIds(current));
+    if (failedDeletions.length) {
+      return res.status(502).json({
+        deleted: true,
+        error: "Project was removed, but one or more Cloudinary images could not be deleted."
+      });
     }
 
     return res.status(200).json({ deleted: true });
@@ -105,19 +139,15 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: "Could not update the project." });
   }
 
-  if (
-    current?.imagePublicId &&
-    current.imagePublicId !== validation.values.imagePublicId
-  ) {
-    try {
-      await deleteCloudinaryProjectImage(current.imagePublicId);
-    } catch (error) {
-      console.error("Project was updated but its previous Cloudinary image remains:", error);
-      return res.status(502).json({
-        saved: true,
-        error: "Project was saved, but its previous Cloudinary image could not be deleted."
-      });
-    }
+  const retainedPublicIds = new Set(getProjectImagePublicIds(validation.values));
+  const removedPublicIds = getProjectImagePublicIds(current)
+    .filter((publicId) => !retainedPublicIds.has(publicId));
+  const failedDeletions = await deleteProjectImages(removedPublicIds);
+  if (failedDeletions.length) {
+    return res.status(502).json({
+      saved: true,
+      error: "Project was saved, but one or more removed Cloudinary images could not be deleted."
+    });
   }
 
   return res.status(200).json({ id, ...validation.values });

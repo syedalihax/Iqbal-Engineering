@@ -60,6 +60,10 @@ export async function getProjectsData() {
     delete project.deleted
     delete project.createdAt
     delete project.updatedAt
+    if (Array.isArray(project.images) && project.images.length) {
+      project.image = project.images[0].url
+      project.imagePublicId = project.images[0].publicId || ''
+    }
     projectsById.set(id, { ...projectsById.get(id), ...project, id, isManaged: true })
   })
 
