@@ -28,7 +28,7 @@ function createSignature(params, apiSecret) {
 export function createProjectUploadSignature() {
   const { cloudName, apiKey, apiSecret } = getCloudinaryConfig();
   const timestamp = Math.floor(Date.now() / 1000);
-  const publicId = `${PROJECT_IMAGE_FOLDER}/${randomUUID()}`;
+  const publicId = randomUUID();
   const params = {
     allowed_formats: "jpg,png,webp",
     folder: PROJECT_IMAGE_FOLDER,
