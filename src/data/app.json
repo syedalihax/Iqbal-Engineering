@@ -4,8 +4,7 @@
         "preloader": {
             "image": "/images/brand/logo.webp",
             "alt": "Wajid Iqbal & Engineering"
-        },
-        "formspreeURL": ""
+        }
     },
     "header": {
         "logo": {

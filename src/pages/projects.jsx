@@ -1,7 +1,7 @@
 import Layouts from "@layouts/Layouts";
 import Link from "next/link";
 
-import { getSortedProjectsData } from "@library/projects";
+import { getProjectsData } from "@library/projects";
 
 import PageBanner from "@components/PageBanner";
 import Seo from "@components/Seo";
@@ -58,8 +58,8 @@ const Portfolio = (props) => {
 };
 export default Portfolio;
 
-export async function getStaticProps() {
-  const allProjects = getSortedProjectsData();
+export async function getServerSideProps() {
+  const allProjects = await getProjectsData();
 
   return {
     props: {

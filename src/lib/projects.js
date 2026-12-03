@@ -3,6 +3,7 @@ import path from 'path'
 import matter from 'gray-matter'
 import { remark } from 'remark'
 import html from 'remark-html'
+import { getDatabase, isMongoConfigured } from './mongodb'
 
 const projectsDirectory = path.join(process.cwd(), 'src/data/projects')
 
@@ -34,6 +35,68 @@ export function getSortedProjectsData() {
       return -1
     }
   })
+}
+
+export async function getProjectsData() {
+  const fileProjects = getSortedProjectsData()
+
+  if (!isMongoConfigured()) {
+    return fileProjects
+  }
+
+  const db = await getDatabase()
+  const storedProjects = await db.collection('projects').find({}).toArray()
+  const projectsById = new Map(fileProjects.map(project => [project.id, project]))
+
+  storedProjects.forEach(document => {
+    const id = String(document._id)
+    if (document.deleted) {
+      projectsById.delete(id)
+      return
+    }
+
+    const project = { ...document, id }
+    delete project._id
+    delete project.deleted
+    delete project.createdAt
+    delete project.updatedAt
+    projectsById.set(id, { ...projectsById.get(id), ...project, id, isManaged: true })
+  })
+
+  return Array.from(projectsById.values()).sort((a, b) => a.id.localeCompare(b.id))
+}
+
+export async function getProjectDataWithOverrides(id, projects = null) {
+  const allProjects = projects || await getProjectsData()
+  const project = allProjects.find(item => item.id === id)
+
+  if (!project) {
+    return null
+  }
+
+  const markdownPath = path.join(projectsDirectory, `${id}.md`)
+  const markdownData = fs.existsSync(markdownPath)
+    ? await getProjectData(id)
+    : { contentHtml: '' }
+
+  if (project.isManaged) {
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[character])
+
+    return {
+      ...markdownData,
+      ...project,
+      contentHtml: `<figure><img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.title)}"></figure>`,
+      slider: undefined
+    }
+  }
+
+  return { ...markdownData, ...project, contentHtml: markdownData.contentHtml }
 }
 
 export function getFeaturedProjectsData(ids) {

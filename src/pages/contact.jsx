@@ -2,7 +2,6 @@ import PageBanner from "@components/PageBanner";
 import Layouts from "@layouts/Layouts";
 import { useState } from "react";
 import Accordion from 'react-bootstrap/Accordion';
-import appData from "@data/app.json";
 import { Formik } from 'formik';
 import Seo from "@components/Seo";
 import { buildWhatsAppUrl, validateContactValues } from "@library/contact";
@@ -57,35 +56,23 @@ const Contact = () => {
                         validate = {validateContactValues}
                         onSubmit = {async ( values, { setSubmitting, resetForm } ) => {
                             setStatus("");
-                            const data = new FormData();
-
-                            data.append('name', values.name);
-                            data.append('subject', values.subject);
-                            data.append('email', values.email);
-                            data.append('message', values.message);
-
-                            if (!appData.settings.formspreeURL) {
-                                window.location.assign(buildWhatsAppUrl(values));
-                                setSubmitting(false);
-                                return;
-                            }
 
                             try {
-                                const response = await fetch(appData.settings.formspreeURL, {
+                                const response = await fetch('/api/inquiries', {
                                     method: 'POST',
-                                    body: data,
-                                    headers: {
-                                        'Accept': 'application/json'
-                                    }
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(values)
                                 });
+                                const result = await response.json();
 
-                                if (response.ok) {
-                                    setStatus("Thanks for your submission!");
-                                    resetForm();
-                                } else {
-                                    setStatus("Could not send your message. Please contact us by WhatsApp or phone.");
+                                if (!response.ok) {
+                                    throw new Error(result.error || "Could not save your inquiry.");
                                 }
+
+                                resetForm();
+                                window.location.assign(buildWhatsAppUrl(values));
                             } catch (error) {
+                                console.error("Could not save contact inquiry:", error);
                                 setStatus("Could not send your message. Please contact us by WhatsApp or phone.");
                             } finally {
                                 setSubmitting(false);

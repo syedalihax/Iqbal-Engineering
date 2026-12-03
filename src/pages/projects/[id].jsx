@@ -4,7 +4,7 @@ import Link from "next/link";
 import { sliderProps } from "@common/sliderProps";
 import { Swiper, SwiperSlide } from "swiper/react";
 
-import { getSortedProjectsData, getAllProjectsIds, getProjectData, getRelatedProjects } from "@library/projects";
+import { getProjectsData, getProjectDataWithOverrides } from "@library/projects";
 
 import RelatedProjectsSection from "@components/RelatedProjects";
 import CallToActionSection from "@components/sections/CallToAction";
@@ -78,6 +78,9 @@ const ProjectDetail = ( props ) => {
                 {postData.contentHtml != "" &&
                 <div dangerouslySetInnerHTML={{__html : postData.contentHtml}} />
                 }
+                {postData.description &&
+                <p className="project-description">{postData.description}</p>
+                }
                 
                 {typeof postData.checklist != "undefined" &&
                 <>
@@ -146,25 +149,23 @@ const ProjectDetail = ( props ) => {
 };
 export default ProjectDetail;
 
-export async function getStaticPaths() {
-    const paths = getAllProjectsIds()
+export async function getServerSideProps({ params }) {
+  const allProjects = await getProjectsData();
+  const postData = await getProjectDataWithOverrides(params.id, allProjects);
 
-    return {
-      paths,
-      fallback: false
+  if (!postData) {
+    return { notFound: true };
+  }
+
+  const relatedProjects = allProjects
+    .filter((project) => project.id !== postData.id)
+    .sort((a, b) => a.category.localeCompare(b.category));
+
+  return {
+    props: {
+      data: postData,
+      related: relatedProjects,
+      projects: allProjects
     }
-}
-
-export async function getStaticProps({ params }) {
-    const postData = await getProjectData(params.id)
-    const relatedPosts = await getRelatedProjects(params.id)
-    const allProjects = await getSortedProjectsData()
-
-    return {
-      props: {
-        data: postData,
-        related: relatedPosts,
-        projects: allProjects
-      }
-    }
+  };
 }

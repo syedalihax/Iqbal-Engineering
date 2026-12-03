@@ -4,6 +4,11 @@ const path = require("node:path");
 const test = require("node:test");
 const { execFileSync } = require("node:child_process");
 const { buildWhatsAppUrl, validateContactValues } = require("../src/lib/contact.js");
+const {
+  createProjectId,
+  normalizeProjectInput,
+  validateInquiryInput
+} = require("../src/lib/project-validation.js");
 
 const root = path.resolve(process.cwd());
 
@@ -15,6 +20,10 @@ test("required public routes exist", () => {
     "src/pages/projects.jsx",
     "src/pages/contact.jsx",
     "src/pages/admin/index.jsx",
+    "src/pages/api/inquiries/index.js",
+    "src/pages/api/projects/index.js",
+    "src/pages/api/projects/[id].js",
+    "src/pages/api/cloudinary/signature.js",
     "src/pages/services/[id].jsx",
     "src/pages/projects/[id].jsx"
   ];
@@ -65,6 +74,44 @@ test("WhatsApp URL uses the international number and encoded message", () => {
   assert.match(url, /^https:\/\/wa\.me\/923000288366\?text=/);
   assert.match(url, /House%20project|House\\+project/);
   assert.ok(!url.includes(" ")) ;
+});
+
+test("inquiry validation accepts complete details and rejects malformed email", () => {
+  assert.deepEqual(validateInquiryInput({
+    name: "Test User",
+    email: "test@example.com",
+    subject: "House project",
+    message: "Please call me."
+  }).values, {
+    name: "Test User",
+    email: "test@example.com",
+    subject: "House project",
+    message: "Please call me."
+  });
+  assert.match(validateInquiryInput({
+    name: "Test User",
+    email: "invalid",
+    subject: "House project",
+    message: "Please call me."
+  }).error, /valid email/);
+});
+
+test("project input requires Cloudinary images for new projects", () => {
+  const project = {
+    title: "House Project",
+    short: "Residential construction.",
+    location: "Karachi",
+    category: "Residential Construction",
+    image: "/images/projects/house.webp"
+  };
+
+  assert.equal(createProjectId("House Project"), "house-project");
+  assert.ok(normalizeProjectInput(project).error);
+  assert.equal(normalizeProjectInput(project, { allowLocalImage: true }).values.image, project.image);
+  assert.ok(normalizeProjectInput({
+    ...project,
+    image: "/images/../private.webp"
+  }, { allowLocalImage: true }).error);
 });
 
 test("existing local image references resolve to public files", () => {

@@ -4,7 +4,7 @@ import Seo from "@components/Seo";
 import HeroSlider from "@components/sliders/Hero";
 import ProjectsSlider from "@components/sliders/Projects";
 
-import { getSortedProjectsData } from "@library/projects";
+import { getProjectsData } from "@library/projects";
 
 import AboutSection from "@components/sections/About";
 import ServicesSection from "@components/sections/Services";
@@ -30,8 +30,8 @@ const Home1 = (props) => {
 };
 export default Home1;
 
-export async function getStaticProps() {
-  const allProjects = getSortedProjectsData();
+export async function getServerSideProps() {
+  const allProjects = await getProjectsData();
 
   return {
     props: {
