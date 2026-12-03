@@ -7,6 +7,9 @@ const {
   serializeExpiredAdminSessionCookie
 } = require("@library/admin-security");
 
+const ADMIN_CONFIGURATION_ERROR =
+  "Admin login is not configured. Set ADMIN_DASHBOARD_SECRET to a private value of at least 24 characters, then restart the server.";
+
 export const config = {
   api: {
     bodyParser: {
@@ -20,7 +23,7 @@ export default function handler(req, res) {
 
   if (req.method === "GET") {
     if (!isAdminConfigured()) {
-      return res.status(503).json({ error: "Admin login is not configured." });
+      return res.status(503).json({ error: ADMIN_CONFIGURATION_ERROR });
     }
 
     return res.status(200).json({ authenticated: hasValidAdminSession(req) });
@@ -28,7 +31,7 @@ export default function handler(req, res) {
 
   if (req.method === "POST") {
     if (!isAdminConfigured()) {
-      return res.status(503).json({ error: "Admin login is not configured." });
+      return res.status(503).json({ error: ADMIN_CONFIGURATION_ERROR });
     }
 
     const password = req.body?.password;

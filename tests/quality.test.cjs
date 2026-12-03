@@ -4,6 +4,7 @@ const path = require("node:path");
 const test = require("node:test");
 const { execFileSync } = require("node:child_process");
 const { validateContactValues } = require("../src/lib/contact.js");
+const mergeProjectPageData = require("../src/lib/project-page-data.cjs");
 const {
   ADMIN_SESSION_COOKIE,
   ADMIN_SESSION_MAX_AGE,
@@ -68,6 +69,31 @@ test("project and service markdown directories contain routes", () => {
 
   assert.equal(projectFiles.length, 10);
   assert.equal(serviceFiles.length, 3);
+});
+
+test("project page data omits a missing slider and preserves markdown slider fallback", () => {
+  const markdownData = {
+    id: "project-01",
+    slider: undefined,
+    contentHtml: "<p>Markdown content</p>"
+  };
+  const project = {
+    id: "project-01",
+    isManaged: true,
+    slider: undefined
+  };
+
+  const withoutSlider = mergeProjectPageData(markdownData, project, "<p>Managed content</p>");
+  assert.equal(Object.hasOwn(withoutSlider, "slider"), false);
+  assert.equal(withoutSlider.contentHtml, "<p>Managed content</p>");
+
+  const slider = { items: [{ image: "/images/projects/project-01.webp" }] };
+  const withFallbackSlider = mergeProjectPageData(
+    { ...markdownData, slider },
+    project,
+    "<p>Managed content</p>"
+  );
+  assert.deepEqual(withFallbackSlider.slider, slider);
 });
 
 test("contact validation rejects empty and malformed values", () => {

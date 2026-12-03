@@ -105,13 +105,13 @@ export default function AdminShell({ title, children }) {
       });
       const result = await response.json();
       if (!response.ok) {
-        throw new Error(result.error || "Could not sign in.");
+        setLoginStatus(result.error || "Could not sign in.");
+        return;
       }
 
       setLoginPassword("");
       setIsAuthenticated(true);
     } catch (error) {
-      console.error("Could not sign in to admin dashboard:", error);
       setLoginStatus(error.message || "Could not sign in.");
     } finally {
       setIsLoggingIn(false);
