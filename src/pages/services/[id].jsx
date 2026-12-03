@@ -3,7 +3,7 @@ import PageBanner from "@components/PageBanner";
 import ImageView from "@components/ImageView";
 import Accordion from 'react-bootstrap/Accordion';
 
-import { getAllServicesIds, getServiceData } from "@library/services";
+import { getServiceData } from "@library/services";
 import Seo from "@components/Seo";
 
 const ServiceDetail = ( { postData } ) => {
@@ -65,6 +65,14 @@ const ServiceDetail = ( { postData } ) => {
             </div>
           </div>
           }
+
+          {postData.description &&
+            <div className="row">
+              <div className="col-lg-12">
+                <p style={{ whiteSpace: "pre-wrap" }}>{postData.description}</p>
+              </div>
+            </div>
+          }
           
           {typeof postData.checklist != "undefined" &&
             <>
@@ -123,17 +131,12 @@ const ServiceDetail = ( { postData } ) => {
 };
 export default ServiceDetail;
 
-export async function getStaticPaths() {
-    const paths = getAllServicesIds()
-
-    return {
-      paths,
-      fallback: false
-    }
-}
-
-export async function getStaticProps({ params }) {
+export async function getServerSideProps({ params }) {
     const postData = await getServiceData(params.id)
+
+    if (!postData) {
+      return { notFound: true }
+    }
 
     return {
       props: {

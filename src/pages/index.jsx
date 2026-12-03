@@ -5,6 +5,7 @@ import HeroSlider from "@components/sliders/Hero";
 import ProjectsSlider from "@components/sliders/Projects";
 
 import { getProjectsData } from "@library/projects";
+import { getServicesData } from "@library/services";
 
 import AboutSection from "@components/sections/About";
 import ServicesSection from "@components/sections/Services";
@@ -18,7 +19,7 @@ const Home1 = (props) => {
       <>
         <Seo localBusiness />
         <HeroSlider />
-        <ServicesSection />
+        <ServicesSection services={props.services} />
         <AboutSection />
         <CountersSection />
         <ProjectsSlider projects={props.projects} />
@@ -31,11 +32,15 @@ const Home1 = (props) => {
 export default Home1;
 
 export async function getServerSideProps() {
-  const allProjects = await getProjectsData();
+  const [allProjects, services] = await Promise.all([
+    getProjectsData(),
+    getServicesData()
+  ]);
 
   return {
     props: {
-      projects: allProjects
+      projects: allProjects,
+      services
     }
   }
 }

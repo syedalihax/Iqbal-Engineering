@@ -5,7 +5,7 @@ import Nav from 'react-bootstrap/Nav';
 import Tab from 'react-bootstrap/Tab';
 import Link from "next/link";
 
-import { getSortedServicesData } from "@library/services";
+import { getServicesData } from "@library/services";
 
 import CallToActionSection from "@components/sections/CallToAction";
 import ServicesSection from "@components/sections/Services";
@@ -21,70 +21,55 @@ const Services = (props) => {
       />
       <PageBanner pageTitle={"Services"} pageDesc={"Construction and engineering services in Karachi."} />
 
-      <ServicesSection />
+      <ServicesSection services={props.services} />
 
-      {/* Construction Services Start */}
-      <section className="gap no-top construction-services">
+      {props.services.length > 0 && <section className="gap no-top construction-services">
         <div className="container">
-          <Tab.Container id="services-tab-content" defaultActiveKey="tab-service-0">
+          <Tab.Container
+            id="services-tab-content"
+            defaultActiveKey={props.services.length ? `tab-service-${props.services[0].id}` : ""}
+          >
           <div className="row align-items-center">
             <div className="col-lg-4">
               <div className="services-nav">
                 <h2>Construction Services</h2>
                 <Nav variant="pills" className="nav nav-pills mb-3">
-                  <Nav.Item>
-                    <Nav.Link eventKey="tab-service-0">Civil Construction</Nav.Link>
-                  </Nav.Item>
-                  <Nav.Item>
-                    <Nav.Link eventKey="tab-service-1">Residential Construction</Nav.Link>
-                  </Nav.Item>
-                  <Nav.Item>
-                    <Nav.Link eventKey="tab-service-2">Commercial Construction</Nav.Link>
-                  </Nav.Item>
+                  {props.services.map((item) => (
+                    <Nav.Item key={item.id}>
+                      <Nav.Link eventKey={`tab-service-${item.id}`}>{item.title}</Nav.Link>
+                    </Nav.Item>
+                  ))}
                 </Nav>
               </div>
             </div>
             <div className="col-lg-8">
               <Tab.Content>
-                <Tab.Pane eventKey="tab-service-0" title="Civil Construction">
-                  <figure>
-                    <img className="w-100" src="/images/projects/civil-foundation.webp" alt="Civil foundation construction in Karachi" />
-                    <figcaption>
-                      <h3>Civil Construction</h3>
-                      <p>Foundation and civil construction work for residential and commercial projects in Karachi.</p>
-                    </figcaption>
-                  </figure>
-                </Tab.Pane>
-                <Tab.Pane eventKey="tab-service-1" title="Residential Construction">
-                  <figure>
-                    <img className="w-100" src="/images/projects/villa-elevation.webp" alt="Residential construction project in Karachi" />
-                    <figcaption>
-                      <h3>Residential Construction</h3>
-                      <p>House and villa construction with coordinated structural and finishing work.</p>
-                    </figcaption>
-                  </figure>
-                </Tab.Pane>
-                <Tab.Pane eventKey="tab-service-2" title="Commercial Construction">
-                  <figure>
-                    <img className="w-100" src="/images/projects/haval-showroom.webp" alt="Commercial showroom construction project in Karachi" />
-                    <figcaption>
-                      <h3>Commercial Construction</h3>
-                      <p>Construction for commercial spaces such as showrooms, schools, and other facilities.</p>
-                    </figcaption>
-                  </figure>
-                </Tab.Pane>
+                {props.services.map((item) => (
+                  <Tab.Pane eventKey={`tab-service-${item.id}`} key={item.id}>
+                    <figure>
+                      <img
+                        className="w-100"
+                        src={item.gallery?.items?.[0]?.image || item.image}
+                        alt={item.title}
+                      />
+                      <figcaption>
+                        <h3>{item.title}</h3>
+                        <p>{item.short}</p>
+                      </figcaption>
+                    </figure>
+                  </Tab.Pane>
+                ))}
               </Tab.Content>
             </div>
           </div>
           </Tab.Container>
         </div>
       </section>
-      {/* Construction Services End */}
+      }
 
       <CountersSection />
 
-      {/* Service Style Two Start */}
-      <section className="gap service-style-two">
+      {props.services.length > 0 && <section className="gap service-style-two">
         <div className="heading">
           <figure>
             <img src="/images/heading-icon.png" alt="heading-icon" />
@@ -111,7 +96,7 @@ const Services = (props) => {
           </div>
         </div>
       </section>
-      {/* Service Style Two End */}
+      }
       
       <CallToActionSection />
       
@@ -120,8 +105,8 @@ const Services = (props) => {
 };
 export default Services;
 
-export async function getStaticProps() {
-  const allServices = getSortedServicesData();
+export async function getServerSideProps() {
+  const allServices = await getServicesData();
 
   return {
     props: {

@@ -18,6 +18,10 @@ const {
   validateInquiryInput
 } = require("../src/lib/project-validation.js");
 const {
+  createServiceId,
+  normalizeServiceInput
+} = require("../src/lib/service-validation.js");
+const {
   DEFAULT_INQUIRY_STATUS,
   INQUIRY_STATUSES,
   getInquiryStatusLabel,
@@ -35,9 +39,15 @@ test("required public routes exist", () => {
     "src/pages/projects.jsx",
     "src/pages/contact.jsx",
     "src/pages/admin/index.jsx",
+    "src/pages/admin/inquiries.jsx",
+    "src/pages/admin/projects.jsx",
+    "src/pages/admin/services.jsx",
+    "src/components/admin/AdminShell.jsx",
     "src/pages/api/admin/session.js",
     "src/pages/api/inquiries/index.js",
     "src/pages/api/inquiries/[id].js",
+    "src/pages/api/services/index.js",
+    "src/pages/api/services/[id].js",
     "src/pages/api/projects/index.js",
     "src/pages/api/projects/[id].js",
     "src/pages/api/cloudinary/signature.js",
@@ -107,6 +117,21 @@ test("inquiry statuses accept the supported workflow and default older records t
   assert.equal(isValidInquiryStatus("deleted"), false);
   assert.equal(normalizeInquiryStatus(undefined), "new");
   assert.equal(getInquiryStatusLabel("resolved"), "Resolved");
+});
+
+test("service validation supports editable content and rejects unsafe local image paths", () => {
+  const service = {
+    title: "Structural Engineering",
+    short: "Structural design and project coordination.",
+    image: "/images/services/service-1.svg",
+    description: "Additional service details."
+  };
+  assert.equal(createServiceId(service.title), "structural-engineering");
+  assert.deepEqual(normalizeServiceInput(service).values, service);
+  assert.match(normalizeServiceInput({
+    ...service,
+    image: "/images/../private.svg"
+  }).error, /image path is invalid/);
 });
 
 test("admin login validates the shared secret and expires signed sessions", () => {

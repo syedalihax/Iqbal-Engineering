@@ -1,0 +1,283 @@
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import AdminShell, { useAdminSession } from "@components/admin/AdminShell";
+import { getProjectsData } from "@library/projects";
+import styles from "../../styles/admin.module.scss";
+
+const EMPTY_PROJECT = {
+  title: "",
+  short: "",
+  location: "",
+  category: "",
+  description: "",
+  image: "",
+  imagePublicId: ""
+};
+
+function ProjectsAdminContent({ projects }) {
+  const { expireSession } = useAdminSession();
+  const [projectList, setProjectList] = useState(projects);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingId, setEditingId] = useState("");
+  const [projectForm, setProjectForm] = useState(EMPTY_PROJECT);
+  const [projectStatus, setProjectStatus] = useState("");
+  const [isSavingProject, setIsSavingProject] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+
+  const refreshProjects = async () => {
+    const response = await fetch("/api/projects", { credentials: "same-origin" });
+    const result = await response.json();
+    if (!response.ok) {
+      if (response.status === 401) {
+        expireSession();
+      }
+      throw new Error(result.error || "Could not load projects.");
+    }
+    setProjectList(result);
+  };
+
+  const openNewProjectForm = () => {
+    setEditingId("");
+    setProjectForm(EMPTY_PROJECT);
+    setProjectStatus("");
+    setEditorOpen(true);
+  };
+
+  const openEditProjectForm = (project) => {
+    setEditingId(project.id);
+    setProjectForm({
+      title: project.title || "",
+      short: project.short || "",
+      location: project.location || "",
+      category: project.category || "",
+      description: project.description || "",
+      image: project.image || "",
+      imagePublicId: project.imagePublicId || ""
+    });
+    setProjectStatus("");
+    setEditorOpen(true);
+  };
+
+  const handleProjectChange = (event) => {
+    const { name, value } = event.target;
+    setProjectForm((current) => ({ ...current, [name]: value }));
+  };
+
+  const handleImageUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      setProjectStatus("Choose a JPG, PNG, or WebP image smaller than 10 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setIsUploadingImage(true);
+    setProjectStatus("");
+    try {
+      const signatureResponse = await fetch("/api/cloudinary/signature", {
+        method: "POST",
+        credentials: "same-origin"
+      });
+      const signature = await signatureResponse.json();
+      if (!signatureResponse.ok) {
+        if (signatureResponse.status === 401) {
+          expireSession();
+        }
+        throw new Error(signature.error || "Could not prepare image upload.");
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("api_key", signature.apiKey);
+      formData.append("timestamp", String(signature.timestamp));
+      formData.append("folder", signature.folder);
+      formData.append("public_id", signature.publicId);
+      formData.append("allowed_formats", signature.allowedFormats);
+      formData.append("signature", signature.signature);
+
+      const uploadResponse = await fetch(
+        `https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`,
+        { method: "POST", body: formData }
+      );
+      const upload = await uploadResponse.json();
+      if (!uploadResponse.ok || !upload.secure_url || !upload.public_id) {
+        throw new Error(upload.error?.message || "Cloudinary could not upload this image.");
+      }
+
+      setProjectForm((current) => ({
+        ...current,
+        image: upload.secure_url,
+        imagePublicId: upload.public_id
+      }));
+      setProjectStatus("Image uploaded.");
+    } catch (error) {
+      console.error("Could not upload project image:", error);
+      setProjectStatus(error.message || "Could not upload project image.");
+    } finally {
+      setIsUploadingImage(false);
+      event.target.value = "";
+    }
+  };
+
+  const handleProjectSubmit = async (event) => {
+    event.preventDefault();
+    setIsSavingProject(true);
+    setProjectStatus("");
+
+    try {
+      const response = await fetch(
+        editingId ? `/api/projects/${encodeURIComponent(editingId)}` : "/api/projects",
+        {
+          method: editingId ? "PUT" : "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(projectForm)
+        }
+      );
+      const result = await response.json();
+      if (!response.ok && !result.saved) {
+        if (response.status === 401) {
+          expireSession();
+        }
+        throw new Error(result.error || "Could not save this project.");
+      }
+
+      await refreshProjects();
+      setEditorOpen(false);
+      setProjectStatus(result.error || (editingId ? "Project updated." : "Project added."));
+    } catch (error) {
+      console.error("Could not save project:", error);
+      setProjectStatus(error.message || "Could not save this project.");
+    } finally {
+      setIsSavingProject(false);
+    }
+  };
+
+  const handleProjectDelete = async (project) => {
+    if (!window.confirm(`Delete "${project.title}" from the website?`)) return;
+
+    setProjectStatus("");
+    try {
+      const response = await fetch(`/api/projects/${encodeURIComponent(project.id)}`, {
+        method: "DELETE",
+        credentials: "same-origin"
+      });
+      const result = await response.json();
+      if (!response.ok && !result.deleted) {
+        if (response.status === 401) {
+          expireSession();
+        }
+        throw new Error(result.error || "Could not delete this project.");
+      }
+
+      await refreshProjects();
+      setProjectStatus(result.error || "Project deleted.");
+    } catch (error) {
+      console.error("Could not delete project:", error);
+      setProjectStatus(error.message || "Could not delete this project.");
+    }
+  };
+
+  return (
+    <div className={styles.content}>
+        <section className={styles.panel}>
+          <div className={styles.panelHeader}>
+            <div>
+              <h2>Project portfolio</h2>
+              <p>Add, edit, or remove projects shown on the website.</p>
+            </div>
+            <button className={styles.actionButton} type="button" onClick={openNewProjectForm}>
+              Add project
+            </button>
+          </div>
+          <div className={styles.projectList}>
+            {projectList.map((project) => (
+              <div className={styles.projectRow} key={project.id}>
+                <Link href={`/projects/${project.id}`} className={styles.projectPreview}>
+                  <Image src={project.image} alt="" width={76} height={62} className={styles.projectImage} />
+                </Link>
+                <span className={styles.projectDetails}>
+                  <Link href={`/projects/${project.id}`}><strong>{project.title}</strong></Link>
+                  <small>{project.category}</small>
+                </span>
+                <span className={styles.projectLocation}>{project.location}</span>
+                <div className={styles.projectActions}>
+                  <button type="button" aria-label={`Edit ${project.title}`} onClick={() => openEditProjectForm(project)}>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                    </svg>
+                  </button>
+                  <button type="button" aria-label={`Delete ${project.title}`} onClick={() => handleProjectDelete(project)}>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            ))}
+            {!projectList.length && <p className={styles.formStatus}>No projects yet. Add your first project.</p>}
+          </div>
+
+          {editorOpen && (
+            <form className={styles.projectForm} onSubmit={handleProjectSubmit}>
+              <h3>{editingId ? "Edit project" : "Add project"}</h3>
+              <div className={styles.formGrid}>
+                <label>Project name
+                  <input name="title" value={projectForm.title} onChange={handleProjectChange} maxLength="120" required />
+                </label>
+                <label>Category
+                  <input name="category" value={projectForm.category} onChange={handleProjectChange} maxLength="100" required />
+                </label>
+                <label>Location
+                  <input name="location" value={projectForm.location} onChange={handleProjectChange} maxLength="120" required />
+                </label>
+                <label>Short description
+                  <input name="short" value={projectForm.short} onChange={handleProjectChange} maxLength="240" required />
+                </label>
+                <label className={styles.formWide}>Project details
+                  <textarea name="description" value={projectForm.description} onChange={handleProjectChange} maxLength="5000" rows="4" />
+                </label>
+                <label className={styles.formWide}>Project image (JPG, PNG, WebP; up to 10 MB)
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageUpload} disabled={isUploadingImage} />
+                </label>
+              </div>
+              {projectForm.image && (
+                <div className={styles.imagePreview}>
+                  <Image src={projectForm.image} alt="Selected project" width={120} height={84} unoptimized />
+                  <span>{projectForm.imagePublicId ? "Cloudinary image ready" : "Current website image"}</span>
+                </div>
+              )}
+              <div className={styles.formActions}>
+                <button className={styles.actionButton} type="submit" disabled={isSavingProject || isUploadingImage}>
+                  {isSavingProject ? "Saving..." : "Save project"}
+                </button>
+                <button className={styles.cancelButton} type="button" onClick={() => setEditorOpen(false)}>
+                  Cancel
+                </button>
+              </div>
+              {projectStatus && <p className={styles.formStatus} role="status">{projectStatus}</p>}
+            </form>
+          )}
+          {!editorOpen && projectStatus && <p className={styles.formStatus} role="status">{projectStatus}</p>}
+        </section>
+    </div>
+  );
+}
+
+function ProjectsAdmin({ projects }) {
+  return (
+    <AdminShell title="Projects">
+      <ProjectsAdminContent projects={projects} />
+    </AdminShell>
+  );
+}
+
+export async function getServerSideProps() {
+  const projects = await getProjectsData();
+  return { props: { projects } };
+}
+
+export default ProjectsAdmin;

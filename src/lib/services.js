@@ -3,6 +3,7 @@ import path from 'path'
 import matter from 'gray-matter'
 import { remark } from 'remark'
 import html from 'remark-html'
+import { getDatabase, isMongoConfigured } from './mongodb'
 
 const servicesDirectory = path.join(process.cwd(), 'src/data/services')
 
@@ -36,6 +37,40 @@ export function getSortedServicesData() {
   })
 }
 
+export async function getServicesData() {
+  const fileServices = getSortedServicesData()
+
+  if (!isMongoConfigured()) {
+    return fileServices
+  }
+
+  const db = await getDatabase()
+  const storedServices = await db.collection('services').find({}).toArray()
+  const servicesById = new Map(fileServices.map(service => [service.id, service]))
+
+  storedServices.forEach(document => {
+    const id = String(document._id)
+    if (document.deleted) {
+      servicesById.delete(id)
+      return
+    }
+
+    const service = { ...document, id }
+    delete service._id
+    delete service.deleted
+    delete service.createdAt
+    delete service.updatedAt
+    servicesById.set(id, {
+      ...servicesById.get(id),
+      ...service,
+      id,
+      isManaged: true
+    })
+  })
+
+  return Array.from(servicesById.values()).sort((a, b) => a.id.localeCompare(b.id))
+}
+
 export function getAllServicesIds() {
   const fileNames = fs.readdirSync(servicesDirectory)
   return fileNames.map(fileName => {
@@ -48,22 +83,26 @@ export function getAllServicesIds() {
 }
 
 export async function getServiceData(id) {
-  const fullPath = path.join(servicesDirectory, `${id}.md`)
-  const fileContents = fs.readFileSync(fullPath, 'utf8')
-
-  // Use gray-matter to parse the post metadata section
-  const matterResult = matter(fileContents)
-
-  // Use remark to convert markdown into HTML string
-  const processedContent = await remark()
-    .use(html)
-    .process(matterResult.content)
-  const contentHtml = processedContent.toString()
-
-  // Combine the data with the id and contentHtml
-  return {
-    id,
-    contentHtml,
-    ...matterResult.data
+  if (typeof id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+    return null
   }
+
+  const services = await getServicesData()
+  const service = services.find(item => item.id === id)
+  if (!service) {
+    return null
+  }
+
+  const fullPath = path.join(servicesDirectory, `${id}.md`)
+  let contentHtml = ''
+  if (!service.description && fs.existsSync(fullPath)) {
+    const fileContents = fs.readFileSync(fullPath, 'utf8')
+    const matterResult = matter(fileContents)
+    const processedContent = await remark()
+      .use(html)
+      .process(matterResult.content)
+    contentHtml = processedContent.toString()
+  }
+
+  return { ...service, id, contentHtml }
 }

@@ -12,11 +12,11 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-[`./.env.example`](./.env.example) ko reference karke `.env.local` mein MongoDB, Cloudinary, admin password (`ADMIN_DASHBOARD_SECRET`) aur `NEXT_PUBLIC_SITE_URL` ki values securely configure karo. Phir `http://localhost:3000` kholo aur `/admin` par isi admin password se sign in karo. Vercel deployment ke liye environment variables Vercel Project Settings mein bhi separately set karke redeploy karo. `.env.local` ya uske secrets GitHub par commit ya chat mein share mat karna.
+[`./.env.example`](./.env.example) ko reference karke `.env.local` mein MongoDB, Cloudinary, admin password (`ADMIN_DASHBOARD_SECRET`) aur `NEXT_PUBLIC_SITE_URL` ki values securely configure karo. Phir `http://localhost:3000` kholo aur `/admin` par sign in karo. Overview ke baad inquiries, projects aur services ke alag pages hain; services ke admin changes MongoDB mein save hote hain aur public pages par reflect hote hain. Vercel ke liye variables Project Settings mein separately set karke redeploy karo. `.env.local` ya uske secrets GitHub par commit ya chat mein share mat karna.
 
 ## Message for Farooq's AI coding agent
 
-Is project ke setup ke liye [`./README.md`](./README.md) aur [`./.env.example`](./.env.example) follow karo. Node.js 20.19+ use karo, phir `npm ci`, `npm test` aur `npm run build` chalao. `.env.local` ke secrets ko kabhi print, copy, commit ya expose mat karna. MongoDB mein project records aur inquiries pehle se hain; unhein dobara seed, delete ya overwrite mat karna. Project cover images Cloudinary mein hain; gallery assets local hi rakho. Admin `/admin` par `ADMIN_DASHBOARD_SECRET` se sign in karta hai; production key Vercel environment settings mein separately configure honi chahiye.
+Is project ke setup ke liye [`./README.md`](./README.md) aur [`./.env.example`](./.env.example) follow karo. Node.js 20.19+ use karo, phir `npm ci`, `npm test` aur `npm run build` chalao. `.env.local` ke secrets ko kabhi print, copy, commit ya expose mat karna. MongoDB mein project records aur inquiries pehle se hain; unhein dobara seed, delete ya overwrite mat karna. Project cover images Cloudinary mein hain; gallery assets local hi rakho. Admin `/admin` par login karke `/admin/inquiries`, `/admin/projects`, aur `/admin/services` use karta hai. Production key Vercel environment settings mein separately configure honi chahiye.
 
 ## Required action after reading
 

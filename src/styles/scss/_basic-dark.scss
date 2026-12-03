@@ -241,6 +241,7 @@ body.light-d img.light-icon
 
 body.light-d img.dark-icon {
     display: block;
+    filter: brightness(0) invert(1);
 }
 body.light-d .blog-style-one .blog-data .blog-date:before{
     border: 3px solid $black;

@@ -297,77 +297,85 @@
   margin: 0 auto;
 }
 
-.stats {
+.adminNotice {
+  padding: 10px 43px 0;
+  color: #a23a2d;
+  font-size: 11px;
+}
+
+.overviewIntro {
+  margin-bottom: 22px;
+
+  h1 {
+    margin-bottom: 7px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  p {
+    color: #777873;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+}
+
+.overviewGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 15px;
 }
 
-.statCard,
 .panel {
   border: 1px solid var(--admin-line);
   border-radius: 9px;
   background: var(--admin-paper);
 }
 
-.statCard {
-  min-height: 139px;
-  padding: 17px 18px;
-}
-
-.statTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: #6f706b;
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.statIcon {
+.overviewCard {
   display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border-radius: 7px;
-  background: #f1f1ed;
-  color: #3e403a;
+  min-height: 190px;
+  align-content: start;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--admin-line);
+  border-radius: 9px;
+  background: var(--admin-paper);
+  transition: border-color 150ms ease, transform 150ms ease;
 
-  svg {
-    width: 16px;
-    height: 16px;
+  &:hover {
+    border-color: #d3d3cc;
+    transform: translateY(-2px);
   }
 }
 
-.statIconYellow {
-  background: #fffbd4;
+.overviewCardLabel {
+  color: #777873;
+  font-size: 11px;
+  font-weight: 650;
 }
 
-.statIconMuted {
-  color: #81827d;
-}
-
-.statValue {
-  display: block;
-  margin: 11px 0 3px;
-  font-size: 28px;
+.overviewCardValue {
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: -1px;
 }
 
-.inboxValue {
-  display: block;
-  margin: 17px 0 8px;
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: -0.4px;
+.overviewCardDescription {
+  color: #777873;
+  font-size: 10px;
+  line-height: 1.6;
 }
 
-.lowerGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(270px, 0.8fr);
-  gap: 15px;
-  margin-top: 17px;
+.overviewCardAction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 8px;
+  color: #454640;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .panel {
@@ -474,19 +482,6 @@
   }
 }
 
-.projectChevron {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  color: #a3a49f;
-}
-
-.projectTools {
-  display: flex;
-  align-items: flex-end;
-  gap: 9px;
-}
-
 .actionButton,
 .cancelButton,
 .textButton,
@@ -533,6 +528,56 @@
       height: 14px;
     }
   }
+}
+
+.serviceAdminList {
+  display: grid;
+}
+
+.serviceAdminRow {
+  display: flex;
+  min-height: 82px;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #f0f0ed;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.serviceAdminImage {
+  flex: 0 0 auto;
+  border-radius: 6px;
+  background: #f7f7f4;
+  object-fit: contain;
+}
+
+.serviceAdminDetails {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 5px;
+
+  a {
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  p {
+    color: #777873;
+    font-size: 10px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+
+.serviceFormHint {
+  margin-top: 10px;
+  color: #777873;
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 .projectForm {
@@ -863,8 +908,8 @@
     padding-left: 26px;
   }
 
-  .lowerGrid {
-    grid-template-columns: minmax(0, 1fr);
+  .overviewGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .emptyState {
@@ -945,39 +990,37 @@
     padding: 28px 15px 17px;
   }
 
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
+  .overviewGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
   }
 
-  .statCard {
-    min-height: 126px;
-    padding: 13px;
+  .overviewCard {
+    min-height: 150px;
+    gap: 7px;
+    padding: 11px 9px;
   }
 
-  .statIcon {
-    width: 26px;
-    height: 26px;
+  .overviewCardLabel {
+    font-size: 9px;
   }
 
-  .inboxStat {
-    grid-column: 1 / -1;
-    min-height: 108px;
+  .overviewCardValue {
+    font-size: 23px;
   }
 
-  .lowerGrid {
-    gap: 11px;
-    margin-top: 11px;
+  .overviewCardDescription,
+  .overviewCardAction {
+    font-size: 8px;
+  }
+
+  .overviewCardAction {
+    padding-top: 4px;
   }
 
   .panelHeader {
     min-height: 68px;
     padding: 13px;
-  }
-
-  .projectTools {
-    flex-direction: column;
-    align-items: stretch;
   }
 
   .inquiryDetails {
@@ -1028,6 +1071,16 @@
       width: 26px;
       height: 26px;
     }
+  }
+
+  .serviceAdminRow {
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .serviceAdminImage {
+    width: 42px;
+    height: 42px;
   }
 
   .projectForm {
