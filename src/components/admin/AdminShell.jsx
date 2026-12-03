@@ -213,7 +213,7 @@ export default function AdminShell({ title, children }) {
                 const active = router.pathname === item.href;
                 return (
                   <Link
-                    className={`${styles.navLink} ${active ? styles.navLinkActive : ""}`}
+                    className={`${styles.navLink} ${item.href === "/admin" ? styles.navOverview : ""} ${active ? styles.navLinkActive : ""}`}
                     href={item.href}
                     key={item.href}
                     aria-current={active ? "page" : undefined}
@@ -234,9 +234,14 @@ export default function AdminShell({ title, children }) {
           <main className={styles.main}>
             <header className={styles.topbar}>
               <div className={styles.breadcrumb}><strong>{title}</strong></div>
-              <button className={styles.textButton} type="button" onClick={handleLogout}>
-                Log out
-              </button>
+              <div className={styles.topbarActions}>
+                <Link className={`${styles.siteLink} ${styles.mobileSiteLink}`} href="/">
+                  View website <Icon name="arrow" />
+                </Link>
+                <button className={styles.textButton} type="button" onClick={handleLogout}>
+                  Log out
+                </button>
+              </div>
             </header>
             {logoutStatus && <p className={styles.adminNotice} role="alert">{logoutStatus}</p>}
             {children}

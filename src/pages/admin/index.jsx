@@ -42,21 +42,21 @@ function AdminOverviewContent({ projectCount, serviceCount }) {
         </section>
         {inquiryError && <p className={styles.inquiryStatus} role="status">{inquiryError}</p>}
         <section className={styles.overviewGrid} aria-label="Admin sections">
-          <Link className={styles.overviewCard} href="/admin/inquiries">
+          <Link className={`${styles.overviewCard} ${styles.overviewCardInquiries}`} href="/admin/inquiries">
             <span className={styles.overviewCardLabel}>Inquiries</span>
             <strong className={styles.overviewCardValue}>
               {inquiryCount === null ? "—" : inquiryCount === 100 ? "100+" : inquiryCount}
             </strong>
             <span className={styles.overviewCardDescription}>Review messages and update their status.</span>
-            <span className={styles.overviewCardAction}>Manage inquiries <span aria-hidden="true">→</span></span>
+            <span className={styles.overviewCardAction}>Open inquiries <span aria-hidden="true">→</span></span>
           </Link>
-          <Link className={styles.overviewCard} href="/admin/projects">
+          <Link className={`${styles.overviewCard} ${styles.overviewCardProjects}`} href="/admin/projects">
             <span className={styles.overviewCardLabel}>Projects</span>
             <strong className={styles.overviewCardValue}>{projectCount}</strong>
             <span className={styles.overviewCardDescription}>Add, edit, or remove portfolio projects.</span>
             <span className={styles.overviewCardAction}>Manage projects <span aria-hidden="true">→</span></span>
           </Link>
-          <Link className={styles.overviewCard} href="/admin/services">
+          <Link className={`${styles.overviewCard} ${styles.overviewCardServices}`} href="/admin/services">
             <span className={styles.overviewCardLabel}>Services</span>
             <strong className={styles.overviewCardValue}>{serviceCount}</strong>
             <span className={styles.overviewCardDescription}>Update the services shown across the website.</span>
