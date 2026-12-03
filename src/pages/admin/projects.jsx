@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AdminShell, { useAdminSession } from "@components/admin/AdminShell";
 import { getProjectsData } from "@library/projects";
 import styles from "../../styles/admin.module.scss";
@@ -24,6 +24,36 @@ function ProjectsAdminContent({ projects }) {
   const [projectStatus, setProjectStatus] = useState("");
   const [isSavingProject, setIsSavingProject] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const projectDialogRef = useRef(null);
+  const isProjectBusyRef = useRef(false);
+
+  useEffect(() => {
+    isProjectBusyRef.current = isSavingProject || isUploadingImage;
+  }, [isSavingProject, isUploadingImage]);
+
+  useEffect(() => {
+    if (!editorOpen) return undefined;
+
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    projectDialogRef.current?.querySelector("input:not([type='file'])")?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && !isProjectBusyRef.current) {
+        setEditorOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement) {
+        previousFocus.focus();
+      }
+    };
+  }, [editorOpen]);
 
   const refreshProjects = async () => {
     const response = await fetch("/api/projects", { credentials: "same-origin" });
@@ -62,6 +92,18 @@ function ProjectsAdminContent({ projects }) {
   const handleProjectChange = (event) => {
     const { name, value } = event.target;
     setProjectForm((current) => ({ ...current, [name]: value }));
+  };
+
+  const closeProjectEditor = () => {
+    if (!isSavingProject && !isUploadingImage) {
+      setEditorOpen(false);
+    }
+  };
+
+  const handleModalBackdropMouseDown = (event) => {
+    if (event.target === event.currentTarget) {
+      closeProjectEditor();
+    }
   };
 
   const handleImageUpload = async (event) => {
@@ -222,44 +264,73 @@ function ProjectsAdminContent({ projects }) {
           </div>
 
           {editorOpen && (
-            <form className={styles.projectForm} onSubmit={handleProjectSubmit}>
-              <h3>{editingId ? "Edit project" : "Add project"}</h3>
-              <div className={styles.formGrid}>
-                <label>Project name
-                  <input name="title" value={projectForm.title} onChange={handleProjectChange} maxLength="120" required />
-                </label>
-                <label>Category
-                  <input name="category" value={projectForm.category} onChange={handleProjectChange} maxLength="100" required />
-                </label>
-                <label>Location
-                  <input name="location" value={projectForm.location} onChange={handleProjectChange} maxLength="120" required />
-                </label>
-                <label>Short description
-                  <input name="short" value={projectForm.short} onChange={handleProjectChange} maxLength="240" required />
-                </label>
-                <label className={styles.formWide}>Project details
-                  <textarea name="description" value={projectForm.description} onChange={handleProjectChange} maxLength="5000" rows="4" />
-                </label>
-                <label className={styles.formWide}>Project image (JPG, PNG, WebP; up to 10 MB)
-                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageUpload} disabled={isUploadingImage} />
-                </label>
-              </div>
-              {projectForm.image && (
-                <div className={styles.imagePreview}>
-                  <Image src={projectForm.image} alt="Selected project" width={120} height={84} unoptimized />
-                  <span>{projectForm.imagePublicId ? "Cloudinary image ready" : "Current website image"}</span>
-                </div>
-              )}
-              <div className={styles.formActions}>
-                <button className={styles.actionButton} type="submit" disabled={isSavingProject || isUploadingImage}>
-                  {isSavingProject ? "Saving..." : "Save project"}
-                </button>
-                <button className={styles.cancelButton} type="button" onClick={() => setEditorOpen(false)}>
-                  Cancel
-                </button>
-              </div>
-              {projectStatus && <p className={styles.formStatus} role="status">{projectStatus}</p>}
-            </form>
+            <div className={styles.modalBackdrop} onMouseDown={handleModalBackdropMouseDown}>
+              <section
+                className={styles.projectModal}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="project-editor-title"
+                ref={projectDialogRef}
+                tabIndex="-1"
+              >
+                <form className={`${styles.projectForm} ${styles.projectModalForm}`} onSubmit={handleProjectSubmit}>
+                  <div className={styles.projectModalHeader}>
+                    <h3 id="project-editor-title">{editingId ? "Edit project" : "Add project"}</h3>
+                    <button
+                      className={styles.modalCloseButton}
+                      type="button"
+                      aria-label="Close project editor"
+                      onClick={closeProjectEditor}
+                      disabled={isSavingProject || isUploadingImage}
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                        <path d="m6 6 12 12M18 6 6 18" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className={styles.formGrid}>
+                    <label>Project name
+                      <input name="title" value={projectForm.title} onChange={handleProjectChange} maxLength="120" required />
+                    </label>
+                    <label>Category
+                      <input name="category" value={projectForm.category} onChange={handleProjectChange} maxLength="100" required />
+                    </label>
+                    <label>Location
+                      <input name="location" value={projectForm.location} onChange={handleProjectChange} maxLength="120" required />
+                    </label>
+                    <label>Short description
+                      <input name="short" value={projectForm.short} onChange={handleProjectChange} maxLength="240" required />
+                    </label>
+                    <label className={styles.formWide}>Project details
+                      <textarea name="description" value={projectForm.description} onChange={handleProjectChange} maxLength="5000" rows="4" />
+                    </label>
+                    <label className={styles.formWide}>Project image (JPG, PNG, WebP; up to 10 MB)
+                      <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageUpload} disabled={isUploadingImage} />
+                    </label>
+                  </div>
+                  {projectForm.image && (
+                    <div className={styles.imagePreview}>
+                      <Image src={projectForm.image} alt="Selected project" width={120} height={84} unoptimized />
+                      <span>{projectForm.imagePublicId ? "Cloudinary image ready" : "Current website image"}</span>
+                    </div>
+                  )}
+                  <div className={styles.formActions}>
+                    <button className={styles.actionButton} type="submit" disabled={isSavingProject || isUploadingImage}>
+                      {isSavingProject ? "Saving..." : "Save project"}
+                    </button>
+                    <button
+                      className={styles.cancelButton}
+                      type="button"
+                      onClick={closeProjectEditor}
+                      disabled={isSavingProject || isUploadingImage}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                  {projectStatus && <p className={styles.formStatus} role="status">{projectStatus}</p>}
+                </form>
+              </section>
+            </div>
           )}
           {!editorOpen && projectStatus && <p className={styles.formStatus} role="status">{projectStatus}</p>}
         </section>
