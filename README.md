@@ -14,14 +14,14 @@ Set `NEXT_PUBLIC_SITE_URL` in `.env.local` to the canonical production URL befor
 
 ## MongoDB, Cloudinary, and admin project editing
 
-The public contact form saves inquiries to MongoDB before opening WhatsApp. New and changed project records are stored in MongoDB, while project images are uploaded directly to a Cloudinary folder. Existing Markdown projects remain the initial public portfolio and can be overridden or removed from the dashboard.
+The public contact form saves inquiries to MongoDB and shows an on-page confirmation. New and changed project records are stored in MongoDB, while project images are uploaded directly to a Cloudinary folder. Existing Markdown projects remain the initial public portfolio and can be overridden or removed from the dashboard.
 
 1. Create a MongoDB database and a Cloudinary account.
 2. Copy the database URI, database name, Cloudinary cloud name, API key, and API secret into `.env.local` using `.env.example` as a reference.
 3. Set `ADMIN_DASHBOARD_SECRET` to a private random value of at least 24 characters. Keep all values except `NEXT_PUBLIC_SITE_URL` server-side; never add a `NEXT_PUBLIC_` prefix to credentials.
 4. Open `/admin`, enter the admin key in the Project portfolio section, then add, edit, or delete projects. The same key is required to load saved inquiries.
 
-Add these environment variables to the Vercel project settings for production. Contact inquiry submission returns an error rather than silently falling back to WhatsApp if MongoDB is unavailable. The project list continues to use its Markdown content when `MONGODB_URI` is not configured.
+Add these environment variables to the Vercel project settings for production. Contact inquiry submission returns an error if MongoDB is unavailable. The project list continues to use its Markdown content when `MONGODB_URI` is not configured.
 
 ## Production build
 
@@ -42,4 +42,4 @@ The build generates `robots.txt` and `sitemap.xml`. Preview deployments disallow
 - Environment Variable: `NEXT_PUBLIC_SITE_URL` set to the final production domain
 - Use Node.js 20.19 or newer
 
-The contact form saves inquiries to MongoDB and then opens a prefilled WhatsApp message. If the database is unavailable, the form reports that the inquiry could not be saved.
+The contact form saves inquiries to MongoDB and confirms submission on the page. If the database is unavailable, the form reports that the inquiry could not be saved.

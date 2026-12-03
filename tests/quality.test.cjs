@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const { execFileSync } = require("node:child_process");
-const { buildWhatsAppUrl, validateContactValues } = require("../src/lib/contact.js");
+const { validateContactValues } = require("../src/lib/contact.js");
 const {
   createProjectId,
   normalizeProjectInput,
@@ -61,19 +61,6 @@ test("contact validation rejects empty and malformed values", () => {
     subject: "Project",
     message: "Hello"
   }).email);
-});
-
-test("WhatsApp URL uses the international number and encoded message", () => {
-  const url = buildWhatsAppUrl({
-    name: "Test User",
-    email: "test@example.com",
-    subject: "House project",
-    message: "Hello & discuss"
-  });
-
-  assert.match(url, /^https:\/\/wa\.me\/923000288366\?text=/);
-  assert.match(url, /House%20project|House\\+project/);
-  assert.ok(!url.includes(" ")) ;
 });
 
 test("inquiry validation accepts complete details and rejects malformed email", () => {

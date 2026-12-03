@@ -4,7 +4,7 @@ import { useState } from "react";
 import Accordion from 'react-bootstrap/Accordion';
 import { Formik } from 'formik';
 import Seo from "@components/Seo";
-import { buildWhatsAppUrl, validateContactValues } from "@library/contact";
+import { validateContactValues } from "@library/contact";
 
 const Contact = () => {
   const [status, setStatus] = useState("");
@@ -20,7 +20,7 @@ const Contact = () => {
         },
         {
             "title": "How can I discuss a project?",
-            "text": "Use the contact form and continue in WhatsApp, or call either of our listed phone numbers."
+            "text": "Send your details through the contact form, and the team can follow up using your contact information."
         },
         {
             "title": "Is the business licensed?",
@@ -70,10 +70,10 @@ const Contact = () => {
                                 }
 
                                 resetForm();
-                                window.location.assign(buildWhatsAppUrl(values));
+                                setStatus("Your inquiry has been sent successfully. We will contact you soon.");
                             } catch (error) {
                                 console.error("Could not save contact inquiry:", error);
-                                setStatus("Could not send your message. Please contact us by WhatsApp or phone.");
+                                setStatus("We could not submit your inquiry. Please try again later.");
                             } finally {
                                 setSubmitting(false);
                             }

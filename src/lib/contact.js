@@ -1,16 +1,3 @@
-const PRIMARY_WHATSAPP_NUMBER = "923000288366";
-
-function buildWhatsAppUrl(values) {
-  const message = [
-    `Name: ${values.name.trim()}`,
-    `Email: ${values.email.trim()}`,
-    `Subject: ${values.subject.trim()}`,
-    `Message: ${values.message.trim()}`
-  ].join("\n");
-
-  return `https://wa.me/${PRIMARY_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-}
-
 function validateContactValues(values) {
   const errors = {};
 
@@ -33,7 +20,5 @@ function validateContactValues(values) {
 }
 
 module.exports = {
-  PRIMARY_WHATSAPP_NUMBER,
-  buildWhatsAppUrl,
   validateContactValues
 };
