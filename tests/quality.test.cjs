@@ -17,6 +17,13 @@ const {
   normalizeProjectInput,
   validateInquiryInput
 } = require("../src/lib/project-validation.js");
+const {
+  DEFAULT_INQUIRY_STATUS,
+  INQUIRY_STATUSES,
+  getInquiryStatusLabel,
+  isValidInquiryStatus,
+  normalizeInquiryStatus
+} = require("../src/lib/inquiry-status.js");
 
 const root = path.resolve(process.cwd());
 
@@ -30,6 +37,7 @@ test("required public routes exist", () => {
     "src/pages/admin/index.jsx",
     "src/pages/api/admin/session.js",
     "src/pages/api/inquiries/index.js",
+    "src/pages/api/inquiries/[id].js",
     "src/pages/api/projects/index.js",
     "src/pages/api/projects/[id].js",
     "src/pages/api/cloudinary/signature.js",
@@ -90,6 +98,15 @@ test("inquiry validation accepts complete details and rejects malformed email", 
     subject: "House project",
     message: "Please call me."
   }).error, /valid email/);
+});
+
+test("inquiry statuses accept the supported workflow and default older records to new", () => {
+  assert.deepEqual(INQUIRY_STATUSES, ["new", "in_progress", "resolved"]);
+  assert.equal(DEFAULT_INQUIRY_STATUS, "new");
+  assert.equal(isValidInquiryStatus("in_progress"), true);
+  assert.equal(isValidInquiryStatus("deleted"), false);
+  assert.equal(normalizeInquiryStatus(undefined), "new");
+  assert.equal(getInquiryStatusLabel("resolved"), "Resolved");
 });
 
 test("admin login validates the shared secret and expires signed sessions", () => {

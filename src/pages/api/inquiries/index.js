@@ -1,6 +1,10 @@
 import { getDatabase } from "@library/mongodb";
 const { requireAdminKey } = require("@library/admin-security");
 const { validateInquiryInput } = require("@library/project-validation");
+const {
+  DEFAULT_INQUIRY_STATUS,
+  normalizeInquiryStatus
+} = require("@library/inquiry-status");
 
 export const config = {
   api: {
@@ -22,7 +26,7 @@ export default async function handler(req, res) {
       const inquiry = {
         ...validation.values,
         createdAt: new Date(),
-        status: "new"
+        status: DEFAULT_INQUIRY_STATUS
       };
       const result = await db.collection("inquiries").insertOne(inquiry);
       return res.status(201).json({ id: result.insertedId.toString() });
@@ -51,7 +55,7 @@ export default async function handler(req, res) {
         email: inquiry.email,
         subject: inquiry.subject,
         message: inquiry.message,
-        status: inquiry.status,
+        status: normalizeInquiryStatus(inquiry.status),
         createdAt: inquiry.createdAt.toISOString()
       })));
     } catch (error) {
