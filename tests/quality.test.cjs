@@ -4,6 +4,7 @@ const path = require("node:path");
 const test = require("node:test");
 const { execFileSync } = require("node:child_process");
 const { validateContactValues } = require("../src/lib/contact.js");
+const { deleteClosedInquiry } = require("../src/lib/inquiry-deletion.js");
 const {
   ADMIN_SESSION_COOKIE,
   ADMIN_SESSION_MAX_AGE,
@@ -25,8 +26,11 @@ const {
   DEFAULT_INQUIRY_STATUS,
   INQUIRY_STATUSES,
   getInquiryStatusLabel,
+  getInquiryStatusCountKey,
+  isClosedInquiryStatus,
   isValidInquiryStatus,
-  normalizeInquiryStatus
+  normalizeInquiryStatus,
+  summarizeInquiryStatusCounts
 } = require("../src/lib/inquiry-status.js");
 
 const root = path.resolve(process.cwd());
@@ -45,6 +49,7 @@ test("required public routes exist", () => {
     "src/components/admin/AdminShell.jsx",
     "src/pages/api/admin/session.js",
     "src/pages/api/inquiries/index.js",
+    "src/pages/api/inquiries/summary.js",
     "src/pages/api/inquiries/[id].js",
     "src/pages/api/services/index.js",
     "src/pages/api/services/[id].js",
@@ -116,7 +121,50 @@ test("inquiry statuses accept the supported workflow and default older records t
   assert.equal(isValidInquiryStatus("in_progress"), true);
   assert.equal(isValidInquiryStatus("deleted"), false);
   assert.equal(normalizeInquiryStatus(undefined), "new");
-  assert.equal(getInquiryStatusLabel("resolved"), "Resolved");
+  assert.equal(getInquiryStatusLabel("in_progress"), "Pending");
+  assert.equal(getInquiryStatusLabel("resolved"), "Closed");
+  assert.equal(isClosedInquiryStatus("resolved"), true);
+  assert.equal(isClosedInquiryStatus("new"), false);
+  assert.equal(getInquiryStatusCountKey("in_progress"), "pending");
+  assert.deepEqual(summarizeInquiryStatusCounts([
+    { _id: "new", count: 2 },
+    { _id: "in_progress", count: 3 },
+    { _id: "resolved", count: 1 },
+    { _id: null, count: 1 }
+  ]), { total: 7, new: 3, pending: 3, closed: 1 });
+});
+
+test("only closed inquiries can be deleted, including when status changes concurrently", async () => {
+  const inquiryId = { value: "inquiry-id" };
+  let deleteFilter;
+  const openCollection = {
+    findOne: async () => ({ status: "in_progress" }),
+    deleteOne: async () => {
+      assert.fail("Open inquiries must not be deleted.");
+    }
+  };
+  const openResult = await deleteClosedInquiry(openCollection, inquiryId);
+  assert.equal(openResult.statusCode, 409);
+
+  const closedCollection = {
+    findOne: async () => ({ status: "resolved" }),
+    deleteOne: async (filter) => {
+      deleteFilter = filter;
+      return { deletedCount: 1 };
+    }
+  };
+  const closedResult = await deleteClosedInquiry(closedCollection, inquiryId);
+  assert.equal(closedResult.statusCode, 200);
+  assert.equal(deleteFilter._id, inquiryId);
+  assert.equal(deleteFilter.status, "resolved");
+
+  let lookupCount = 0;
+  const changingCollection = {
+    findOne: async () => ({ status: ++lookupCount === 1 ? "resolved" : "new" }),
+    deleteOne: async () => ({ deletedCount: 0 })
+  };
+  const changedResult = await deleteClosedInquiry(changingCollection, inquiryId);
+  assert.equal(changedResult.statusCode, 409);
 });
 
 test("service validation supports editable content and rejects unsafe local image paths", () => {

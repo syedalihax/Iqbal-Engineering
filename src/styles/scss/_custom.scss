@@ -29,6 +29,14 @@ html::-webkit-scrollbar-thumb:hover {
     object-fit: contain;
 }
 
+.header-logo img,
+.res-log img {
+    display: block;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+}
+
 .project-detail-slider--inset {
     padding-right: clamp(12px, 3vw, 40px);
     padding-left: clamp(12px, 3vw, 40px);

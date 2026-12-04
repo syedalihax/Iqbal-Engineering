@@ -3,6 +3,7 @@ import AdminShell, { useAdminSession } from "@components/admin/AdminShell";
 import styles from "../../styles/admin.module.scss";
 const {
   INQUIRY_STATUSES,
+  getInquiryStatusCountKey,
   getInquiryStatusLabel,
   normalizeInquiryStatus
 } = require("@library/inquiry-status");
@@ -10,26 +11,34 @@ const {
 function InquiriesAdminContent() {
   const { expireSession } = useAdminSession();
   const [inquiries, setInquiries] = useState(null);
+  const [inquiryCounts, setInquiryCounts] = useState(null);
   const [inquiryFeedback, setInquiryFeedback] = useState("");
   const [inquiryStatusDrafts, setInquiryStatusDrafts] = useState({});
   const [savingInquiryId, setSavingInquiryId] = useState("");
+  const [deletingInquiryId, setDeletingInquiryId] = useState("");
   const [isLoadingInquiries, setIsLoadingInquiries] = useState(false);
-
   const loadInquiries = useCallback(async () => {
     setIsLoadingInquiries(true);
     setInquiryFeedback("");
     try {
-      const response = await fetch("/api/inquiries", {
-        credentials: "same-origin"
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        if (response.status === 401) {
+      const [inquiriesResponse, summaryResponse] = await Promise.all([
+        fetch("/api/inquiries", { credentials: "same-origin" }),
+        fetch("/api/inquiries/summary", { credentials: "same-origin" })
+      ]);
+      const [result, summary] = await Promise.all([
+        inquiriesResponse.json(),
+        summaryResponse.json()
+      ]);
+      if (!inquiriesResponse.ok || !summaryResponse.ok) {
+        if (inquiriesResponse.status === 401 || summaryResponse.status === 401) {
           expireSession();
         }
-        throw new Error(result.error || "Could not load inquiries.");
+        throw new Error(
+          result.error || summary.error || "Could not load inquiry data."
+        );
       }
       setInquiries(result);
+      setInquiryCounts(summary);
       setInquiryStatusDrafts({});
     } catch (error) {
       console.error("Could not load inquiries:", error);
@@ -68,6 +77,17 @@ function InquiriesAdminContent() {
       setInquiries((current) => current?.map((item) => (
         item.id === inquiry.id ? { ...item, status: result.status } : item
       )) || current);
+      setInquiryCounts((current) => {
+        if (!current) return current;
+        const previousKey = getInquiryStatusCountKey(currentStatus);
+        const nextKey = getInquiryStatusCountKey(result.status);
+        if (previousKey === nextKey) return current;
+        return {
+          ...current,
+          [previousKey]: Math.max(0, current[previousKey] - 1),
+          [nextKey]: current[nextKey] + 1
+        };
+      });
       setInquiryStatusDrafts((current) => {
         const next = { ...current };
         delete next[inquiry.id];
@@ -82,8 +102,65 @@ function InquiriesAdminContent() {
     }
   };
 
+  const deleteInquiry = async (inquiry) => {
+    if (normalizeInquiryStatus(inquiry.status) !== "resolved") return;
+    if (!window.confirm(`Permanently delete the closed inquiry from ${inquiry.name}?`)) return;
+
+    setDeletingInquiryId(inquiry.id);
+    setInquiryFeedback("");
+    try {
+      const response = await fetch(`/api/inquiries/${encodeURIComponent(inquiry.id)}`, {
+        method: "DELETE",
+        credentials: "same-origin"
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        if (response.status === 401) {
+          expireSession();
+        }
+        throw new Error(result.error || "Could not delete the inquiry.");
+      }
+
+      setInquiries((current) => current?.filter((item) => item.id !== inquiry.id) || current);
+      setInquiryCounts((current) => current ? ({
+        ...current,
+        total: Math.max(0, current.total - 1),
+        closed: Math.max(0, current.closed - 1)
+      }) : current);
+      setInquiryStatusDrafts((current) => {
+        const next = { ...current };
+        delete next[inquiry.id];
+        return next;
+      });
+      setInquiryFeedback("Closed inquiry deleted.");
+    } catch (error) {
+      console.error("Could not delete inquiry:", error);
+      setInquiryFeedback(error.message || "Could not delete the inquiry.");
+    } finally {
+      setDeletingInquiryId("");
+    }
+  };
+
   return (
     <div className={styles.content}>
+        <section className={styles.inquiryOverview} aria-label="Inquiry overview">
+          <article className={`${styles.inquiryStat} ${styles.inquiryStatTotal}`}>
+            <span>Total inquiries</span>
+            <strong>{inquiryCounts?.total ?? "—"}</strong>
+          </article>
+          <article className={`${styles.inquiryStat} ${styles.inquiryStatNew}`}>
+            <span>New</span>
+            <strong>{inquiryCounts?.new ?? "—"}</strong>
+          </article>
+          <article className={`${styles.inquiryStat} ${styles.inquiryStatPending}`}>
+            <span>Pending</span>
+            <strong>{inquiryCounts?.pending ?? "—"}</strong>
+          </article>
+          <article className={`${styles.inquiryStat} ${styles.inquiryStatClosed}`}>
+            <span>Closed</span>
+            <strong>{inquiryCounts?.closed ?? "—"}</strong>
+          </article>
+        </section>
         <section className={styles.panel}>
           <div className={styles.panelHeader}>
             <div>
@@ -94,7 +171,7 @@ function InquiriesAdminContent() {
               className={styles.textButton}
               type="button"
               onClick={loadInquiries}
-              disabled={isLoadingInquiries || Boolean(savingInquiryId)}
+              disabled={isLoadingInquiries || Boolean(savingInquiryId || deletingInquiryId)}
             >
               {isLoadingInquiries ? "Loading..." : "Refresh"}
             </button>
@@ -106,6 +183,8 @@ function InquiriesAdminContent() {
                 const currentStatus = normalizeInquiryStatus(inquiry.status);
                 const selectedStatus = inquiryStatusDrafts[inquiry.id] || currentStatus;
                 const isSaving = savingInquiryId === inquiry.id;
+                const isDeleting = deletingInquiryId === inquiry.id;
+                const isMutating = Boolean(savingInquiryId || deletingInquiryId);
 
                 return (
                   <article className={styles.inquiryRow} key={inquiry.id}>
@@ -142,7 +221,7 @@ function InquiriesAdminContent() {
                         <span>Change status</span>
                         <select
                           value={selectedStatus}
-                          disabled={Boolean(savingInquiryId)}
+                          disabled={isMutating}
                           onChange={(event) => setInquiryStatusDrafts((current) => ({
                             ...current,
                             [inquiry.id]: event.target.value
@@ -156,10 +235,20 @@ function InquiriesAdminContent() {
                       <button
                         className={styles.inquiryActionButton}
                         type="button"
-                        disabled={Boolean(savingInquiryId) || selectedStatus === currentStatus}
+                        disabled={isMutating || selectedStatus === currentStatus}
                         onClick={() => updateInquiryStatus(inquiry)}
                       >
                         {isSaving ? "Saving..." : "Save status"}
+                      </button>
+                      <button
+                        className={styles.inquiryDeleteButton}
+                        type="button"
+                        aria-label={`Delete closed inquiry from ${inquiry.name}`}
+                        title={currentStatus === "resolved" ? "Delete closed inquiry" : "Close inquiry before deleting"}
+                        disabled={currentStatus !== "resolved" || isMutating}
+                        onClick={() => deleteInquiry(inquiry)}
+                      >
+                        {isDeleting ? "Deleting..." : "Delete"}
                       </button>
                     </div>
                   </article>
