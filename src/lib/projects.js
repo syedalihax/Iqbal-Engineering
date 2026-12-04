@@ -4,7 +4,6 @@ import matter from 'gray-matter'
 import { remark } from 'remark'
 import html from 'remark-html'
 import { getDatabase, isMongoConfigured } from './mongodb'
-import mergeProjectPageData from './project-page-data.cjs'
 
 const projectsDirectory = path.join(process.cwd(), 'src/data/projects')
 
@@ -96,7 +95,12 @@ export async function getProjectDataWithOverrides(id, projects = null) {
       ? markdownData.contentHtml.replaceAll(markdownData.image, escapeHtml(project.image))
       : `<figure><img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.title)}"></figure>`
 
-    return mergeProjectPageData(markdownData, project, contentHtml)
+    return {
+      ...markdownData,
+      ...project,
+      contentHtml,
+      slider: project.slider || markdownData.slider
+    }
   }
 
   return { ...markdownData, ...project, contentHtml: markdownData.contentHtml }

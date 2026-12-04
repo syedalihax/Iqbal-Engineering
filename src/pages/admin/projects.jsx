@@ -98,7 +98,9 @@ function ProjectsAdminContent({ projects }) {
   const [projectStatus, setProjectStatus] = useState("");
   const [isSavingProject, setIsSavingProject] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+<<<<<<< HEAD
   const [uploadProgress, setUploadProgress] = useState(null);
+=======
   const projectDialogRef = useRef(null);
   const isProjectBusyRef = useRef(false);
 
@@ -129,6 +131,7 @@ function ProjectsAdminContent({ projects }) {
       }
     };
   }, [editorOpen]);
+>>>>>>> ac181def0959f4880db193921b6d05c133500b55
 
   const refreshProjects = async () => {
     const response = await fetch("/api/projects", { credentials: "same-origin" });
@@ -427,6 +430,95 @@ function ProjectsAdminContent({ projects }) {
           </div>
 
           {editorOpen && (
+<<<<<<< HEAD
+            <form className={styles.projectForm} onSubmit={handleProjectSubmit}>
+              <h3>{editingId ? "Edit project" : "Add project"}</h3>
+              <div className={styles.formGrid}>
+                <label>Project name
+                  <input name="title" value={projectForm.title} onChange={handleProjectChange} maxLength="120" required />
+                </label>
+                <label>Category
+                  <input name="category" value={projectForm.category} onChange={handleProjectChange} maxLength="100" required />
+                </label>
+                <label>Location
+                  <input name="location" value={projectForm.location} onChange={handleProjectChange} maxLength="120" required />
+                </label>
+                <label>Short description
+                  <input name="short" value={projectForm.short} onChange={handleProjectChange} maxLength="240" required />
+                </label>
+                <label className={styles.formWide}>Project details
+                  <textarea name="description" value={projectForm.description} onChange={handleProjectChange} maxLength="5000" rows="4" />
+                </label>
+                <label className={styles.formWide}>Project images (JPG, JPEG, PNG, WebP; up to 10 MB each, maximum 20)
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                    multiple
+                    onChange={handleImageUpload}
+                    disabled={isUploadingImage || isSavingProject}
+                  />
+                </label>
+              </div>
+              {projectForm.images.length > 0 && (
+                <div className={styles.projectImagePreviews}>
+                  {projectForm.images.map((image, index) => (
+                    <div className={`${styles.projectImageCard} ${index === 0 ? styles.projectImageCardPrimary : ""}`} key={image.publicId}>
+                      <Image
+                        src={image.url}
+                        alt={image.alt || `${projectForm.title || "Project"} image ${index + 1}`}
+                        width={120}
+                        height={84}
+                        unoptimized
+                      />
+                      <div className={styles.projectImageCardActions}>
+                        {index === 0 ? (
+                          <span className={styles.primaryImageLabel}>Primary image</span>
+                        ) : (
+                          <button type="button" onClick={() => handleSetPrimaryImage(index)}>
+                            Set as primary
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={`Remove image ${index + 1}`}
+                          onClick={() => handleRemoveImage(index)}
+                          disabled={isUploadingImage || isSavingProject}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {projectForm.images.length === 0 && projectForm.image && (
+                <div className={styles.imagePreview}>
+                  <Image
+                    src={projectForm.image}
+                    alt={`${projectForm.title || "Project"} image`}
+                    width={120}
+                    height={84}
+                    unoptimized
+                  />
+                  <span>{projectForm.imagePublicId ? "Cloudinary image ready" : "Current website image"}</span>
+                </div>
+              )}
+              <div className={styles.formActions}>
+                <button className={styles.actionButton} type="submit" disabled={isSavingProject || isUploadingImage}>
+                  {isSavingProject ? "Saving..." : "Save project"}
+                </button>
+                <button className={styles.cancelButton} type="button" onClick={() => setEditorOpen(false)} disabled={isUploadingImage || isSavingProject}>
+                  Cancel
+                </button>
+              </div>
+              {uploadProgress && (
+                <p className={styles.formStatus} role="status">
+                  Uploading {uploadProgress.completed + 1} of {uploadProgress.total}: {uploadProgress.name} ({uploadProgress.percent}%)
+                </p>
+              )}
+              {projectStatus && <p className={styles.formStatus} role="status">{projectStatus}</p>}
+            </form>
+=======
             <div className={styles.modalBackdrop} onMouseDown={handleModalBackdropMouseDown}>
               <section
                 className={styles.projectModal}
@@ -467,57 +559,13 @@ function ProjectsAdminContent({ projects }) {
                     <label className={styles.formWide}>Project details
                       <textarea name="description" value={projectForm.description} onChange={handleProjectChange} maxLength="5000" rows="4" />
                     </label>
-                    <label className={styles.formWide}>Project images (JPG, JPEG, PNG, WebP; up to 10 MB each, maximum 20)
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-                        multiple
-                        onChange={handleImageUpload}
-                        disabled={isUploadingImage || isSavingProject}
-                      />
+                    <label className={styles.formWide}>Project image (JPG, PNG, WebP; up to 10 MB)
+                      <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageUpload} disabled={isUploadingImage} />
                     </label>
                   </div>
-                  {projectForm.images.length > 0 && (
-                    <div className={styles.projectImagePreviews}>
-                      {projectForm.images.map((image, index) => (
-                        <div className={`${styles.projectImageCard} ${index === 0 ? styles.projectImageCardPrimary : ""}`} key={image.publicId}>
-                          <Image
-                            src={image.url}
-                            alt={image.alt || `${projectForm.title || "Project"} image ${index + 1}`}
-                            width={120}
-                            height={84}
-                            unoptimized
-                          />
-                          <div className={styles.projectImageCardActions}>
-                            {index === 0 ? (
-                              <span className={styles.primaryImageLabel}>Primary image</span>
-                            ) : (
-                              <button type="button" onClick={() => handleSetPrimaryImage(index)}>
-                                Set as primary
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              aria-label={`Remove image ${index + 1}`}
-                              onClick={() => handleRemoveImage(index)}
-                              disabled={isUploadingImage || isSavingProject}
-                            >
-                              Remove
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {projectForm.images.length === 0 && projectForm.image && (
+                  {projectForm.image && (
                     <div className={styles.imagePreview}>
-                      <Image
-                        src={projectForm.image}
-                        alt={`${projectForm.title || "Project"} image`}
-                        width={120}
-                        height={84}
-                        unoptimized
-                      />
+                      <Image src={projectForm.image} alt="Selected project" width={120} height={84} unoptimized />
                       <span>{projectForm.imagePublicId ? "Cloudinary image ready" : "Current website image"}</span>
                     </div>
                   )}
@@ -534,15 +582,11 @@ function ProjectsAdminContent({ projects }) {
                       Cancel
                     </button>
                   </div>
-                  {uploadProgress && (
-                    <p className={styles.formStatus} role="status">
-                      Uploading {uploadProgress.completed + 1} of {uploadProgress.total}: {uploadProgress.name} ({uploadProgress.percent}%)
-                    </p>
-                  )}
                   {projectStatus && <p className={styles.formStatus} role="status">{projectStatus}</p>}
                 </form>
               </section>
             </div>
+>>>>>>> ac181def0959f4880db193921b6d05c133500b55
           )}
           {!editorOpen && projectStatus && <p className={styles.formStatus} role="status">{projectStatus}</p>}
         </section>
