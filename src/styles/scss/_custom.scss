@@ -29,11 +29,17 @@ html::-webkit-scrollbar-thumb:hover {
     object-fit: contain;
 }
 
-.header-logo img,
+.header-logo img {
+    display: block;
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+}
+
 .res-log img {
     display: block;
-    width: 56px;
-    height: 56px;
+    width: 84px;
+    height: 84px;
     object-fit: contain;
 }
 

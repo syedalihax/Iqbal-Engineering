@@ -65,6 +65,16 @@ test("required public routes exist", () => {
   });
 });
 
+test("the public header uses the full WIE brand logo", () => {
+  const appData = JSON.parse(fs.readFileSync(path.join(root, "src/data/app.json"), "utf8"));
+  const logoPath = appData.header.brandLogo.image;
+  const header = fs.readFileSync(path.join(root, "src/layouts/headers/DefaultHeader.js"), "utf8");
+
+  assert.equal(logoPath, "/images/brand/wie-full-logo.webp");
+  assert.ok(fs.existsSync(path.join(root, "public", logoPath.slice(1))));
+  assert.match(header, /appData\.header\.brandLogo\.image/);
+});
+
 test("project and service markdown directories contain routes", () => {
   const projectFiles = fs.readdirSync(path.join(root, "src/data/projects"))
     .filter((file) => file.endsWith(".md"));

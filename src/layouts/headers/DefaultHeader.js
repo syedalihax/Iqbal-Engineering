@@ -58,7 +58,7 @@ const DefaultHeader = ({ contactButton }) => {
                     <div className="header-logo">
                       <Link href="/">
                         <figure>
-                          <img src={appData.header.logo.image} alt={appData.header.logo.alt} />
+                          <img src={appData.header.brandLogo.image} alt={appData.header.brandLogo.alt} />
                         </figure>
                       </Link>
                     </div>
@@ -139,7 +139,7 @@ const DefaultHeader = ({ contactButton }) => {
           <div className={`mobile-nav mobile-menu${mobileMenu ? " open" : ""}`} id="mobile-nav">
             <div className="res-log">
               <Link href="/">
-                <img src={appData.header.logo.image} alt={appData.header.logo.alt} />
+                <img src={appData.header.brandLogo.image} alt={appData.header.brandLogo.alt} />
               </Link>
             </div>
 

@@ -11,6 +11,10 @@
             "image": "/images/brand/logo.webp",
             "alt": "Wajid Iqbal & Engineering"
         },
+        "brandLogo": {
+            "image": "/images/brand/wie-full-logo.webp",
+            "alt": "Wajid Iqbal & Engineering"
+        },
         "menu": [
             {
                 "label": "Home",
