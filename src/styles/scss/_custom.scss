@@ -31,9 +31,13 @@ html::-webkit-scrollbar-thumb:hover {
 
 .header-logo img {
     display: block;
-    width: 150px;
-    height: 100px;
+    width: 120px;
+    height: 80px;
     object-fit: contain;
+}
+
+.desktop-nav .nav-bar > ul > li {
+    padding: 24px 0;
 }
 
 .res-log img {
@@ -59,4 +63,15 @@ html::-webkit-scrollbar-thumb:hover {
 .project-detail-slider--inset .p-d-slider img {
     // height: clamp(240px, 42vw, 480px);
     border-radius: 12px;
+}
+
+@media (max-width: 1200px) {
+    .header-logo img {
+        width: 90px;
+        height: 60px;
+    }
+
+    .header-style-one .desktop-nav {
+        padding: 12px 0;
+    }
 }
