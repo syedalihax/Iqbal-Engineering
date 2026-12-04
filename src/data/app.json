@@ -2,18 +2,18 @@
     "settings": {
         "siteName": "Wajid Iqbal & Engineering",
         "preloader": {
-            "image": "/images/brand/logo.webp",
+            "image": "/images/brand/wie-mark.png",
             "alt": "Wajid Iqbal & Engineering"
         }
     },
     "header": {
         "logo": {
-            "image": "/images/brand/logo.webp",
+            "image": "/images/brand/wie-mark.png",
             "alt": "Wajid Iqbal & Engineering"
         },
         "brandLogo": {
-            "image": "/images/brand/wie-full-logo.webp",
-            "alt": "Wajid Iqbal & Engineering"
+            "image": "/images/brand/wie-wordmark.png",
+            "alt": "Wajid Iqbal & Engineering crane logo"
         },
         "menu": [
             {
@@ -45,7 +45,7 @@
     },
     "footer": {
         "logo": {
-            "image": "/images/brand/wajid-iqbal-logo.webp",
+            "image": "/images/brand/wie-mark.png",
             "alt": "Wajid Iqbal & Engineering logo"
         },
         "info": {

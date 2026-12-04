@@ -65,14 +65,29 @@ test("required public routes exist", () => {
   });
 });
 
-test("the public header uses the full WIE brand logo", () => {
+test("the public site uses the supplied logos for brand, favicon, and social preview", () => {
   const appData = JSON.parse(fs.readFileSync(path.join(root, "src/data/app.json"), "utf8"));
-  const logoPath = appData.header.brandLogo.image;
-  const header = fs.readFileSync(path.join(root, "src/layouts/headers/DefaultHeader.js"), "utf8");
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "public/favicon/manifest.json"), "utf8"));
+  const logoPaths = [
+    appData.settings.preloader.image,
+    appData.header.logo.image,
+    appData.header.brandLogo.image,
+    appData.footer.logo.image,
+    "/images/brand/wie-mark.png",
+    "/images/brand/wie-social-preview.png"
+  ];
+  const document = fs.readFileSync(path.join(root, "src/pages/_document.js"), "utf8");
 
-  assert.equal(logoPath, "/images/brand/wie-full-logo.webp");
-  assert.ok(fs.existsSync(path.join(root, "public", logoPath.slice(1))));
-  assert.match(header, /appData\.header\.brandLogo\.image/);
+  logoPaths.forEach((logoPath) => {
+    assert.ok(fs.existsSync(path.join(root, "public", logoPath.slice(1))), `${logoPath} should exist`);
+  });
+  assert.equal(appData.header.brandLogo.image, "/images/brand/wie-wordmark.png");
+  assert.equal(manifest.icons[0].src, "/favicon/android-icon-192x192.png");
+  assert.match(fs.readFileSync(path.join(root, "src/components/Seo.jsx"), "utf8"), /wie-social-preview\.png/);
+  assert.match(document, /favicon\/favicon\.ico/);
+  manifest.icons.forEach((icon) => {
+    assert.ok(fs.existsSync(path.join(root, "public", icon.src.slice(1))), `${icon.src} should exist`);
+  });
 });
 
 test("project and service markdown directories contain routes", () => {

@@ -159,7 +159,7 @@ const Contact = () => {
                 <div className="bio">
                     <div className="data">
                         <figure>
-                            <img className="author" src="/images/brand/logo.webp" alt="Wajid Iqbal & Engineering logo" />
+                            <img className="author" src="/images/brand/wie-mark.png" alt="Wajid Iqbal & Engineering logo" />
                         </figure>
                         <h3>Wajid Iqbal & Engineering</h3>
                         <p>Engineering & Construction</p>

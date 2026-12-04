@@ -11,10 +11,13 @@ class MyDocument extends Document {
           {/* meta end */}
 
           {/* favicon begin */}
-          <link rel="apple-touch-icon" href="/images/brand/logo.webp" />
-          <link rel="icon" type="image/webp" href="/images/brand/logo.webp" />
+          <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-icon-180x180.png" />
+          <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+          <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
+          <link rel="shortcut icon" href="/favicon/favicon.ico" />
           <link rel="manifest" href="/favicon/manifest.json" />
-          <meta name="theme-color" content="#ffffff" />
+          <meta name="msapplication-config" content="/favicon/browserconfig.xml" />
+          <meta name="theme-color" content="#232222" />
           {/* favicon */}
 
           {/* public assets begin */}

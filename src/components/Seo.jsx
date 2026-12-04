@@ -4,7 +4,7 @@ import appData from "@data/app.json";
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://iqbal-engineering.vercel.app").replace(/\/+$/, "");
 const defaultDescription =
   "Construction and engineering services for residential, commercial, and civil projects in Karachi.";
-const socialImage = `${siteUrl}/images/projects/civil-foundation.webp`;
+const socialImage = `${siteUrl}/images/brand/wie-social-preview.png`;
 
 const Seo = ({ title, description = defaultDescription, path = "/", localBusiness = false }) => {
   const pageTitle = title
